@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ClerkProvider, SignIn, SignUp, Show } from "@clerk/react";
+import { publishableKeyFromHost } from "@clerk/react/internal";
 import { shadcn } from "@clerk/themes";
 import NotFound from "@/pages/not-found";
 import LandingPage from "@/pages/landing";
@@ -19,7 +20,11 @@ import BillingSuccessPage from "@/pages/billing-success";
 const queryClient = new QueryClient();
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
-const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL as string | undefined;
+const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL as string;
+const clerkPubKey = publishableKeyFromHost(
+  window.location.hostname,
+  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
+);
 
 const clerkAppearance = {
   theme: shadcn,
@@ -94,7 +99,7 @@ function AppRouter() {
   const [, setLocation] = useLocation();
   return (
     <ClerkProvider
-      publishableKey={import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string}
+      publishableKey={clerkPubKey}
       proxyUrl={clerkProxyUrl}
       routerPush={(to) => {
         const stripped = basePath && to.startsWith(basePath) ? to.slice(basePath.length) || "/" : to;

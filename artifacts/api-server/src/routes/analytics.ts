@@ -44,11 +44,37 @@ router.get("/", async (req, res) => {
       (r) => new Date(r.createdAt) >= thirtyDaysAgo,
     ).length;
 
-    // Plan breakdown
+    // Plan breakdown + revenue estimation
+    const PLAN_PRICE: Record<string, number> = {
+      basic: 10,
+      starter: 10,
+      standard: 20,
+      pro: 25,
+      premium: 30,
+      business: 40,
+      enterprise: 50,
+    };
+
+    function planPrice(plan: string): number {
+      return PLAN_PRICE[plan.toLowerCase()] ?? 15;
+    }
+
     const planMap = new Map<string, number>();
+    let totalRevenue = 0;
+    let monthlyRevenue = 0;
     for (const r of rows) {
       planMap.set(r.plan, (planMap.get(r.plan) ?? 0) + 1);
+      const price = planPrice(r.plan);
+      // Estimate total revenue from months active since start date
+      const start = new Date(r.startDate);
+      const monthsActive = Math.max(1, Math.round((now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24 * 30)));
+      totalRevenue += price * monthsActive;
+      // Monthly revenue = non-expired subscribers
+      const renewal = new Date(r.renewalDate);
+      const diffDays = Math.ceil((renewal.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+      if (diffDays >= 0) monthlyRevenue += price;
     }
+
     const planBreakdown = Array.from(planMap.entries()).map(([plan, count]) => ({ plan, count }));
 
     res.json({
@@ -56,8 +82,8 @@ router.get("/", async (req, res) => {
       activeSubscribers: active,
       expiringSubscribers: expiring,
       expiredSubscribers: expired,
-      totalRevenue: 0,
-      monthlyRevenue: 0,
+      totalRevenue,
+      monthlyRevenue,
       recentSignups,
       planBreakdown,
     });
