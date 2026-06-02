@@ -1,0 +1,1 @@
+- [Clerk v5 React API](clerk-v5-react.md) — @clerk/react v5 uses `Show` (not `SignedIn`/`SignedOut`); `requireAuth()` deprecated; `getAuth()` for handlers.

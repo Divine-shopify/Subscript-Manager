@@ -1,22 +1,31 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Subscript API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: resellers
+    description: Reseller account operations
+  - name: subscribers
+    description: Subscriber management
+  - name: analytics
+    description: Analytics and reporting
+  - name: billing
+    description: Stripe billing operations
+  - name: public
+    description: Public (unauthenticated) endpoints
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +33,566 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /resellers/me:
+    get:
+      operationId: getMyReseller
+      tags: [resellers]
+      summary: Get current reseller profile
+      responses:
+        "200":
+          description: Reseller profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reseller"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateMyReseller
+      tags: [resellers]
+      summary: Update reseller profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResellerInput"
+      responses:
+        "200":
+          description: Updated reseller
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reseller"
+
+  /resellers/me/api-key:
+    post:
+      operationId: regenerateApiKey
+      tags: [resellers]
+      summary: Regenerate API key
+      responses:
+        "200":
+          description: New API key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyResponse"
+
+  /subscribers:
+    get:
+      operationId: listSubscribers
+      tags: [subscribers]
+      summary: List subscribers
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, expiring, expired, all]
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of subscribers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Subscriber"
+    post:
+      operationId: createSubscriber
+      tags: [subscribers]
+      summary: Add a subscriber
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubscriberInput"
+      responses:
+        "201":
+          description: Created subscriber
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscriber"
+
+  /subscribers/export:
+    get:
+      operationId: exportSubscribers
+      tags: [subscribers]
+      summary: Export subscriber list as CSV
+      responses:
+        "200":
+          description: CSV file
+          content:
+            text/csv:
+              schema:
+                type: string
+
+  /subscribers/{id}:
+    get:
+      operationId: getSubscriber
+      tags: [subscribers]
+      summary: Get a subscriber
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Subscriber
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscriber"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateSubscriber
+      tags: [subscribers]
+      summary: Update a subscriber
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubscriberUpdate"
+      responses:
+        "200":
+          description: Updated subscriber
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscriber"
+    delete:
+      operationId: deleteSubscriber
+      tags: [subscribers]
+      summary: Delete a subscriber
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /analytics:
+    get:
+      operationId: getAnalytics
+      tags: [analytics]
+      summary: Get analytics summary
+      responses:
+        "200":
+          description: Analytics data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Analytics"
+
+  /inbox:
+    get:
+      operationId: listInboxSignups
+      tags: [resellers]
+      summary: List new signup notifications
+      responses:
+        "200":
+          description: Inbox items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InboxItem"
+
+  /inbox/{id}/read:
+    post:
+      operationId: markInboxRead
+      tags: [resellers]
+      summary: Mark inbox item as read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Marked as read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InboxItem"
+
+  /billing/checkout:
+    post:
+      operationId: createBillingCheckout
+      tags: [billing]
+      summary: Create Stripe checkout session for reseller subscription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BillingCheckoutInput"
+      responses:
+        "200":
+          description: Checkout URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutResponse"
+
+  /billing/portal:
+    post:
+      operationId: createBillingPortal
+      tags: [billing]
+      summary: Create Stripe billing portal session
+      responses:
+        "200":
+          description: Portal URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutResponse"
+
+  /billing/status:
+    get:
+      operationId: getBillingStatus
+      tags: [billing]
+      summary: Get current billing/subscription status
+      responses:
+        "200":
+          description: Billing status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingStatus"
+
+  /donations/checkout:
+    post:
+      operationId: createDonationCheckout
+      tags: [billing]
+      summary: Create one-off donation checkout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DonationInput"
+      responses:
+        "200":
+          description: Checkout URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutResponse"
+
+  /public/signup/{token}:
+    get:
+      operationId: getSignupPage
+      tags: [public]
+      summary: Get reseller info for signup page
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Reseller public info for signup form
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicResellerInfo"
+        "404":
+          description: Invalid token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: publicSignup
+      tags: [public]
+      summary: Customer self-signup via reseller link
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublicSignupInput"
+      responses:
+        "201":
+          description: Signed up
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicSignupResponse"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    Reseller:
+      type: object
+      required: [id, clerkUserId, businessName, email, signupToken, apiKey, createdAt]
+      properties:
+        id:
+          type: integer
+        clerkUserId:
+          type: string
+        businessName:
+          type: string
+        email:
+          type: string
+        signupToken:
+          type: string
+        apiKey:
+          type: string
+        stripeCustomerId:
+          type: ["string", "null"]
+        stripeSubscriptionId:
+          type: ["string", "null"]
+        subscriptionStatus:
+          type: ["string", "null"]
+        subscriptionPlan:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ResellerInput:
+      type: object
+      properties:
+        businessName:
+          type: string
+          minLength: 1
+        email:
+          type: string
+
+    ApiKeyResponse:
+      type: object
+      required: [apiKey]
+      properties:
+        apiKey:
+          type: string
+
+    Subscriber:
+      type: object
+      required: [id, resellerId, name, contactEmail, plan, startDate, renewalDate, status, createdAt]
+      properties:
+        id:
+          type: integer
+        resellerId:
+          type: integer
+        name:
+          type: string
+        contactEmail:
+          type: string
+        contactPhone:
+          type: ["string", "null"]
+        plan:
+          type: string
+        startDate:
+          type: string
+        renewalDate:
+          type: string
+        status:
+          type: string
+          enum: [active, expiring, expired]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    SubscriberInput:
+      type: object
+      required: [name, contactEmail, plan, startDate, renewalDate]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        contactEmail:
+          type: string
+        contactPhone:
+          type: string
+        plan:
+          type: string
+          minLength: 1
+        startDate:
+          type: string
+        renewalDate:
+          type: string
+        notes:
+          type: string
+
+    SubscriberUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        contactEmail:
+          type: string
+        contactPhone:
+          type: string
+        plan:
+          type: string
+        startDate:
+          type: string
+        renewalDate:
+          type: string
+        notes:
+          type: string
+
+    Analytics:
+      type: object
+      required: [totalSubscribers, activeSubscribers, expiringSubscribers, expiredSubscribers, totalRevenue, monthlyRevenue, recentSignups]
+      properties:
+        totalSubscribers:
+          type: integer
+        activeSubscribers:
+          type: integer
+        expiringSubscribers:
+          type: integer
+        expiredSubscribers:
+          type: integer
+        totalRevenue:
+          type: number
+        monthlyRevenue:
+          type: number
+        recentSignups:
+          type: integer
+        planBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlanCount"
+
+    PlanCount:
+      type: object
+      required: [plan, count]
+      properties:
+        plan:
+          type: string
+        count:
+          type: integer
+
+    InboxItem:
+      type: object
+      required: [id, resellerId, subscriberName, subscriberEmail, readAt, createdAt]
+      properties:
+        id:
+          type: integer
+        resellerId:
+          type: integer
+        subscriberName:
+          type: string
+        subscriberEmail:
+          type: string
+        readAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    BillingCheckoutInput:
+      type: object
+      required: [plan]
+      properties:
+        plan:
+          type: string
+          enum: [monthly, annual]
+
+    DonationInput:
+      type: object
+      required: [amount]
+      properties:
+        amount:
+          type: integer
+          description: Amount in cents
+
+    CheckoutResponse:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+
+    BillingStatus:
+      type: object
+      required: [status, plan]
+      properties:
+        status:
+          type: string
+        plan:
+          type: ["string", "null"]
+        currentPeriodEnd:
+          type: ["string", "null"]
+
+    PublicResellerInfo:
+      type: object
+      required: [businessName]
+      properties:
+        businessName:
+          type: string
+
+    PublicSignupInput:
+      type: object
+      required: [name, email, plan]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        email:
+          type: string
+        phone:
+          type: string
+        plan:
+          type: string
+          minLength: 1
+
+    PublicSignupResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string

@@ -1,0 +1,72 @@
+Build a web app called "Subscript" — a subscription-management platform for reseller
+businesses. Resellers use it to track their customers, automate renewal reminders, and
+manage recurring revenue. Customers sign up through a reseller's unique link (opt-in).
+
+=== BRAND & VISUAL STYLE ===
+- Name: Subscript. Tagline: "Subscriptions. Supercharged."
+- Aesthetic: futuristic / sci-fi "from the future" theme. Dark background, neon accents,
+  terminal/HUD styling. Use cosmic + tech motifs (subtle glow, gradient accents).
+- Copy voice is bold and command-like: section labels use prefixes such as "// SYSTEM
+  CAPABILITIES", "// PRICING MATRIX", "// SUPPORT THE PROJECT", and buttons read
+  "LAUNCH", "INITIATE ACCESS", "INITIALIZE ACCOUNT", "PROCEED TO PAYMENT".
+- Fully responsive; mobile-first (the customer-facing app is a clean mobile app).
+
+=== LANDING PAGE SECTIONS (in order) ===
+1. Header: logo, nav links to Features and Pricing, and a "LAUNCH" CTA.
+2. Hero: eyebrow "NEXT-GEN SUBSCRIPTION MANAGEMENT", headline "SUBSCRIPTIONS.
+   SUPERCHARGED.", a subheadline about tracking customers, automating renewals, and
+   scaling revenue, and an "INITIATE ACCESS" button.
+3. Stats bar (3 metrics): Active Resellers (e.g. 2,847), Managed Monthly (e.g. $1.2M),
+   Uptime (e.g. 99.9%). Each with an icon.
+4. Features section ("Built for resellers who mean business") — 4 cards:
+   - Customer Management: add, track, and manage all subscribers from a clean mobile
+     app; see active / expiring / lapsed at a glance.
+   - Renewal Reminders: automated push notifications 7 days before each subscription
+     expires.
+   - Custom Signup Links: each reseller gets a unique link to share; new signups flow
+     straight into their inbox.
+   - Analytics & Export: track revenue and active-vs-expired counts; export the full
+     customer list to CSV anytime.
+5. Pricing section ("One price. Everything included.") — 2 tiers:
+   - Monthly: $29/month. Includes unlimited subscribers, customer signup link, push
+     notifications, CSV export, new-signup inbox. CTA "GET STARTED".
+   - Annual: $249/year (save $99), marked "BEST VALUE". Everything in Monthly plus
+     priority support and early access to features. CTA "GET STARTED".
+   No hidden fees, no per-seat charges, cancel anytime.
+6. Signup modal ("INITIALIZE ACCOUNT"): fields for Business Name and Email Address;
+   copy explains the user goes to secure checkout and their API key appears immediately
+   after payment. Button "PROCEED TO PAYMENT".
+7. Donation section ("Buy us a coffee"): preset amounts $5 / $15 / $25 / $50 plus a
+   custom amount field; goes straight to secure checkout, no account needed. Button
+   "DONATE".
+8. Footer: "SUBSCRIPT — Built for subscription businesses everywhere."
+
+=== APP FUNCTIONALITY (authenticated, behind "Initiate Access") ===
+- Account creation tied to payment: on signup, business name + email -> Stripe checkout
+  -> on success, issue and display an API key immediately.
+- Reseller dashboard:
+  * Subscriber list with status states: Active, Expiring (within reminder window),
+    Lapsed/Expired.
+  * Add / edit / remove subscribers; store name, contact, plan, start date, renewal date.
+  * A unique public signup link per reseller; customers who use it are added to that
+    reseller's account, and the reseller gets a "new signup" inbox notification.
+  * Automated push notifications fired 7 days before each subscriber's expiry.
+  * Analytics: total revenue, active vs expired counts, basic trends.
+  * CSV export of the full subscriber list.
+- Billing: reseller subscriptions ($29/mo, $249/yr) handled via Stripe, including
+  cancellation. Separate one-off donation checkout for the "buy us a coffee" amounts.
+
+=== SUGGESTED STACK ===
+- Frontend: React, mobile-first, dark/futuristic theme.
+- Backend + auth + database: Supabase (resellers as tenants; each reseller only sees
+  their own subscribers).
+- Payments: Stripe (recurring subscriptions + one-off donations + post-payment API key
+  issuance).
+- Push notifications via a standard web-push / mobile-push provider.
+- Deploy on Replit (current) or Vercel.
+
+=== IMPORTANT BUILD NOTES ===
+- Signups are opt-in: customers add themselves via the reseller's link. Do not add any
+  scraping or data-harvesting of people who didn't opt in.
+- Multi-tenant isolation: resellers must never see each other's subscriber data.
+- Keep all secrets (Stripe keys, API keys) in environment variables, never in the repo.
