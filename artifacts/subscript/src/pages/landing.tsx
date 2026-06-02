@@ -4,7 +4,6 @@ import { useToast } from "@/hooks/use-toast";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-// ─────────────── Color tokens ───────────────
 const C = {
   bg: "#0a0a14",
   cyan: "#22f0db",
@@ -18,10 +17,10 @@ const C = {
   greenGlow: "0 0 8px #22ff66, 0 0 20px rgba(34,255,102,0.45)",
   greenGlowSm: "0 0 5px #22ff66, 0 0 12px rgba(34,255,102,0.35)",
   greenBorder: "rgba(34,255,102,0.5)",
+  pink: "#f0227a",
   gray: "#9aa3b2",
 };
 
-// ─────────────── CSS injected once ───────────────
 const GLOBAL_CSS = `
 @keyframes gradient-flow {
   0% { background-position: 0% 50%; }
@@ -60,9 +59,62 @@ const GLOBAL_CSS = `
   50% { box-shadow: 0 0 12px #b14bff, 0 0 28px rgba(177,75,255,0.6); }
 }
 .mag-btn-pulse { animation: mag-pulse 2s ease-in-out infinite; }
+
+/* ── Feature card hover ── */
+.feature-card {
+  position: relative;
+  will-change: transform;
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+.feature-card::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: 20px;
+  filter: blur(28px);
+  opacity: 0.22;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+  pointer-events: none;
+  z-index: -1;
+}
+.feature-card[data-accent="cyan"]::before  { background: #22f0db; }
+.feature-card[data-accent="purple"]::before { background: #b14bff; }
+.feature-card[data-accent="green"]::before  { background: #22ff66; }
+.feature-card[data-accent="pink"]::before   { background: #f0227a; }
+.feature-card:hover {
+  transform: translateY(-10px);
+}
+.feature-card[data-accent="cyan"]:hover  { border-color: rgba(34,240,219,0.55) !important; box-shadow: 0 0 20px rgba(34,240,219,0.22), 0 8px 32px rgba(0,0,0,0.4) !important; }
+.feature-card[data-accent="purple"]:hover { border-color: rgba(177,75,255,0.55) !important; box-shadow: 0 0 20px rgba(177,75,255,0.22), 0 8px 32px rgba(0,0,0,0.4) !important; }
+.feature-card[data-accent="green"]:hover  { border-color: rgba(34,255,102,0.55) !important; box-shadow: 0 0 20px rgba(34,255,102,0.22), 0 8px 32px rgba(0,0,0,0.4) !important; }
+.feature-card[data-accent="pink"]:hover   { border-color: rgba(240,34,122,0.55) !important; box-shadow: 0 0 20px rgba(240,34,122,0.22), 0 8px 32px rgba(0,0,0,0.4) !important; }
+.feature-card:hover::before { opacity: 0.72; transform: scale(1.08); }
+
+/* ── Pricing card hover ── */
+.pricing-card {
+  position: relative;
+  will-change: transform;
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+.pricing-card::before {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  border-radius: 24px;
+  filter: blur(36px);
+  opacity: 0.2;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+  pointer-events: none;
+  z-index: -1;
+}
+.pricing-card[data-accent="cyan"]::before  { background: #22f0db; }
+.pricing-card[data-accent="mag"]::before   { background: #b14bff; }
+.pricing-card:hover { transform: translateY(-10px); }
+.pricing-card[data-accent="cyan"]:hover  { border-color: rgba(34,240,219,0.55) !important; box-shadow: 0 0 24px rgba(34,240,219,0.18), 0 8px 36px rgba(0,0,0,0.45) !important; }
+.pricing-card[data-accent="mag"]:hover   { border-color: rgba(177,75,255,0.6) !important;  box-shadow: 0 0 60px rgba(177,75,255,0.5), 0 0 120px rgba(177,75,255,0.25), 0 8px 36px rgba(0,0,0,0.45) !important; }
+.pricing-card:hover::before { opacity: 0.75; transform: scale(1.1); }
 `;
 
-// ─────────────── Star particles ───────────────
 function StarField() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -90,38 +142,24 @@ function StarField() {
     window.addEventListener("resize", resize);
     return () => window.removeEventListener("resize", resize);
   }, []);
-  return (
-    <canvas ref={canvasRef} style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 0 }} />
-  );
+  return <canvas ref={canvasRef} style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 0 }} />;
 }
 
-// ─────────────── Perspective grid ───────────────
 function PerspectiveGrid() {
   return (
     <div style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 0, overflow: "hidden" }}>
-      <div
-        style={{
-          position: "absolute",
-          bottom: 0,
-          left: "-50%",
-          right: "-50%",
-          height: "60vh",
-          backgroundImage: `
-            linear-gradient(rgba(34,240,219,0.07) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(34,240,219,0.07) 1px, transparent 1px)
-          `,
-          backgroundSize: "60px 60px",
-          transform: "perspective(600px) rotateX(55deg)",
-          transformOrigin: "50% 100%",
-          maskImage: "linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 80%)",
-          WebkitMaskImage: "linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 80%)",
-        }}
-      />
+      <div style={{
+        position: "absolute", bottom: 0, left: "-50%", right: "-50%", height: "60vh",
+        backgroundImage: `linear-gradient(rgba(34,240,219,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(34,240,219,0.07) 1px, transparent 1px)`,
+        backgroundSize: "60px 60px",
+        transform: "perspective(600px) rotateX(55deg)", transformOrigin: "50% 100%",
+        maskImage: "linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 80%)",
+        WebkitMaskImage: "linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 80%)",
+      }} />
     </div>
   );
 }
 
-// ─────────────── Glow blobs ───────────────
 function GlowBlobs() {
   return (
     <>
@@ -131,39 +169,93 @@ function GlowBlobs() {
   );
 }
 
-// ─────────────── Corner bracket ───────────────
 function CornerBracket({ color = C.cyan }: { color?: string }) {
-  return (
-    <div style={{ position: "absolute", top: 14, left: 14, width: 18, height: 18, borderTop: `2px solid ${color}`, borderLeft: `2px solid ${color}`, boxShadow: `0 0 6px ${color}, 0 0 12px ${color}40`, pointerEvents: "none" }} />
-  );
+  return <div style={{ position: "absolute", top: 14, left: 14, width: 18, height: 18, borderTop: `2px solid ${color}`, borderLeft: `2px solid ${color}`, boxShadow: `0 0 6px ${color}, 0 0 12px ${color}40`, pointerEvents: "none" }} />;
 }
 
-// ─────────────── Section label ───────────────
 function SectionLabel({ children, color = C.cyan }: { children: string; color?: string }) {
-  return (
-    <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, letterSpacing: "0.18em", color, textShadow: `0 0 6px ${color}`, marginBottom: 16, textTransform: "uppercase" }}>
-      {children}
-    </div>
-  );
+  return <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, letterSpacing: "0.18em", color, textShadow: `0 0 6px ${color}`, marginBottom: 16, textTransform: "uppercase" }}>{children}</div>;
 }
 
-// ─────────────── Shared input style helper ───────────────
 function styledInput(accentColor: string): React.CSSProperties {
   return {
-    width: "100%",
-    background: "rgba(255,255,255,0.04)",
-    border: `1px solid rgba(${accentColor},0.2)`,
-    borderRadius: 6,
-    padding: "10px 14px",
-    color: "#fff",
-    fontFamily: "'Space Grotesk', sans-serif",
-    fontSize: 14,
-    outline: "none",
-    boxSizing: "border-box",
+    width: "100%", background: "rgba(255,255,255,0.04)",
+    border: `1px solid rgba(${accentColor},0.2)`, borderRadius: 6,
+    padding: "10px 14px", color: "#fff",
+    fontFamily: "'Space Grotesk', sans-serif", fontSize: 14,
+    outline: "none", boxSizing: "border-box",
   };
 }
 
-// ─────────────── Signup Modal (subscription plans) ───────────────
+/* ── SVG icons ── */
+function IconPeople({ color }: { color: string }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="9" cy="7" r="3" />
+      <path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" opacity="0.7" />
+      <path d="M21 21v-2a4 4 0 0 0-3-3.87" opacity="0.7" />
+    </svg>
+  );
+}
+function IconBell({ color }: { color: string }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+    </svg>
+  );
+}
+function IconLink({ color }: { color: string }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+    </svg>
+  );
+}
+function IconBarChart({ color }: { color: string }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="18" y1="20" x2="18" y2="10" />
+      <line x1="12" y1="20" x2="12" y2="4" />
+      <line x1="6"  y1="20" x2="6"  y2="14" />
+      <line x1="2"  y1="20" x2="22" y2="20" />
+    </svg>
+  );
+}
+
+const FEATURE_CARDS = [
+  {
+    icon: <IconPeople color={C.cyan} />,
+    accent: "cyan",
+    iconColor: C.cyan,
+    title: "Customer Management",
+    body: "Add, track and manage all your subscribers from a clean mobile app. See who's active, expiring, or lapsed at a glance.",
+  },
+  {
+    icon: <IconBell color="#b14bff" />,
+    accent: "purple",
+    iconColor: "#b14bff",
+    title: "Renewal Reminders",
+    body: "Automated push notifications 7 days before each subscription expires, so you never miss a renewal.",
+  },
+  {
+    icon: <IconLink color="#22ff66" />,
+    accent: "green",
+    iconColor: "#22ff66",
+    title: "Custom Signup Links",
+    body: "Each reseller gets a unique link to share with their customers. New signups flow straight into their inbox.",
+  },
+  {
+    icon: <IconBarChart color="#f0227a" />,
+    accent: "pink",
+    iconColor: "#f0227a",
+    title: "Analytics & Export",
+    body: "Track revenue, active vs expired counts, and export your full customer list to CSV anytime.",
+  },
+];
+
 function SignupModal({ open, onClose, plan }: { open: boolean; onClose: () => void; plan: "monthly" | "annual" }) {
   const [form, setForm] = useState({ businessName: "", email: "" });
   const [loading, setLoading] = useState(false);
@@ -174,11 +266,7 @@ function SignupModal({ open, onClose, plan }: { open: boolean; onClose: () => vo
     if (!form.businessName || !form.email) { toast({ title: "All fields required", variant: "destructive" }); return; }
     setLoading(true);
     try {
-      const res = await fetch(`${BASE}/api/billing/checkout`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan }),
-      });
+      const res = await fetch(`${BASE}/api/billing/checkout`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan }) });
       const d = await res.json() as { url?: string; error?: string };
       if (d.url) window.location.href = d.url;
       else toast({ title: d.error ?? "Connect Stripe in the Integrations tab first", variant: "destructive" });
@@ -190,31 +278,15 @@ function SignupModal({ open, onClose, plan }: { open: boolean; onClose: () => vo
   return (
     <>
       <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.75)", backdropFilter: "blur(4px)", zIndex: 1000 }} />
-      <div
-        className="modal-gradient-border"
-        style={{
-          position: "fixed", top: "50%", left: "50%", transform: "translate(-50%,-50%)",
-          zIndex: 1001, width: "min(520px, 94vw)",
-          background: "#0d0d1f", border: "1px solid rgba(177,75,255,0.3)", borderRadius: 12,
-          boxShadow: "0 0 40px rgba(177,75,255,0.2), 0 0 80px rgba(34,240,219,0.1)",
-          padding: "40px 36px 36px",
-        }}
-      >
+      <div className="modal-gradient-border" style={{ position: "fixed", top: "50%", left: "50%", transform: "translate(-50%,-50%)", zIndex: 1001, width: "min(520px, 94vw)", background: "#0d0d1f", border: "1px solid rgba(177,75,255,0.3)", borderRadius: 12, boxShadow: "0 0 40px rgba(177,75,255,0.2), 0 0 80px rgba(34,240,219,0.1)", padding: "40px 36px 36px" }}>
         <button onClick={onClose} style={{ position: "absolute", top: 16, right: 16, width: 30, height: 30, border: "1px solid rgba(255,255,255,0.2)", borderRadius: 4, background: "transparent", color: C.gray, cursor: "pointer", fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>
         <h2 style={{ fontFamily: "'Orbitron', sans-serif", fontSize: 20, fontWeight: 700, color: C.cyan, textShadow: C.cyanGlow, letterSpacing: "0.12em", marginBottom: 10 }}>INITIALIZE ACCOUNT</h2>
-        <p style={{ color: C.gray, fontSize: 13, lineHeight: 1.6, marginBottom: 28, fontFamily: "'Space Grotesk', sans-serif" }}>
-          Enter your details and you'll be taken to secure checkout.<br />Your API key appears immediately after payment.
-        </p>
+        <p style={{ color: C.gray, fontSize: 13, lineHeight: 1.6, marginBottom: 28, fontFamily: "'Space Grotesk', sans-serif" }}>Enter your details and you'll be taken to secure checkout.<br />Your API key appears immediately after payment.</p>
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          {[
-            { label: "BUSINESS NAME", key: "businessName", placeholder: "Acme Subscriptions", type: "text" },
-            { label: "EMAIL ADDRESS", key: "email", placeholder: "you@yourbusiness.com", type: "email" },
-          ].map(({ label, key, placeholder, type }) => (
+          {[{ label: "BUSINESS NAME", key: "businessName", placeholder: "Acme Subscriptions", type: "text" }, { label: "EMAIL ADDRESS", key: "email", placeholder: "you@yourbusiness.com", type: "email" }].map(({ label, key, placeholder, type }) => (
             <div key={key}>
               <label style={{ display: "block", fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: "0.2em", color: C.cyan, textShadow: C.cyanGlowSm, marginBottom: 8 }}>{label}</label>
-              <input
-                required type={type} placeholder={placeholder}
-                value={form[key as keyof typeof form]}
+              <input required type={type} placeholder={placeholder} value={form[key as keyof typeof form]}
                 onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
                 style={{ ...styledInput("34,240,219"), border: "1px solid rgba(34,240,219,0.2)" }}
                 onFocus={(e) => { e.target.style.borderColor = C.cyan; e.target.style.boxShadow = "0 0 8px rgba(34,240,219,0.25)"; }}
@@ -235,7 +307,6 @@ function SignupModal({ open, onClose, plan }: { open: boolean; onClose: () => vo
   );
 }
 
-// ─────────────── Donate Modal (with name + email) ───────────────
 function DonateModal({ open, onClose, amount }: { open: boolean; onClose: () => void; amount: string }) {
   const [form, setForm] = useState({ businessName: "", email: "" });
   const [loading, setLoading] = useState(false);
@@ -249,11 +320,7 @@ function DonateModal({ open, onClose, amount }: { open: boolean; onClose: () => 
     if (cents < 100) { toast({ title: "Minimum donation is $1", variant: "destructive" }); return; }
     setLoading(true);
     try {
-      const res = await fetch(`${BASE}/api/billing/donations/checkout`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount: cents }),
-      });
+      const res = await fetch(`${BASE}/api/billing/donations/checkout`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ amount: cents }) });
       const d = await res.json() as { url?: string; error?: string };
       if (d.url) window.location.href = d.url;
       else toast({ title: d.error ?? "Connect Stripe in the Integrations tab first", variant: "destructive" });
@@ -265,34 +332,18 @@ function DonateModal({ open, onClose, amount }: { open: boolean; onClose: () => 
   return (
     <>
       <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.75)", backdropFilter: "blur(4px)", zIndex: 1000 }} />
-      <div
-        className="donate-gradient-border"
-        style={{
-          position: "fixed", top: "50%", left: "50%", transform: "translate(-50%,-50%)",
-          zIndex: 1001, width: "min(520px, 94vw)",
-          background: "#070f0a", border: `1px solid ${C.greenBorder}`, borderRadius: 12,
-          boxShadow: `0 0 40px rgba(34,255,102,0.15), 0 0 80px rgba(34,255,102,0.08)`,
-          padding: "40px 36px 36px",
-        }}
-      >
+      <div className="donate-gradient-border" style={{ position: "fixed", top: "50%", left: "50%", transform: "translate(-50%,-50%)", zIndex: 1001, width: "min(520px, 94vw)", background: "#070f0a", border: `1px solid ${C.greenBorder}`, borderRadius: 12, boxShadow: `0 0 40px rgba(34,255,102,0.15), 0 0 80px rgba(34,255,102,0.08)`, padding: "40px 36px 36px" }}>
         <button onClick={onClose} style={{ position: "absolute", top: 16, right: 16, width: 30, height: 30, border: "1px solid rgba(255,255,255,0.2)", borderRadius: 4, background: "transparent", color: C.gray, cursor: "pointer", fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>
         <h2 style={{ fontFamily: "'Orbitron', sans-serif", fontSize: 20, fontWeight: 700, color: C.green, textShadow: C.greenGlow, letterSpacing: "0.12em", marginBottom: 10 }}>SUPPORT THE PROJECT</h2>
         <div style={{ display: "inline-block", background: "rgba(34,255,102,0.08)", border: `1px solid ${C.greenBorder}`, borderRadius: 8, padding: "8px 20px", marginBottom: 20 }}>
           <span style={{ fontFamily: "'Orbitron', sans-serif", fontSize: 28, fontWeight: 800, color: C.green, textShadow: C.greenGlow }}>${amountNum > 0 ? amountNum.toFixed(2) : "0.00"}</span>
         </div>
-        <p style={{ color: C.gray, fontSize: 13, lineHeight: 1.6, marginBottom: 28, fontFamily: "'Space Grotesk', sans-serif" }}>
-          Enter your details to proceed to secure checkout.<br />No account required — instant, one-off payment.
-        </p>
+        <p style={{ color: C.gray, fontSize: 13, lineHeight: 1.6, marginBottom: 28, fontFamily: "'Space Grotesk', sans-serif" }}>Enter your details to proceed to secure checkout.<br />No account required — instant, one-off payment.</p>
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          {[
-            { label: "YOUR NAME", key: "businessName", placeholder: "Jane Smith", type: "text" },
-            { label: "EMAIL ADDRESS", key: "email", placeholder: "you@example.com", type: "email" },
-          ].map(({ label, key, placeholder, type }) => (
+          {[{ label: "YOUR NAME", key: "businessName", placeholder: "Jane Smith", type: "text" }, { label: "EMAIL ADDRESS", key: "email", placeholder: "you@example.com", type: "email" }].map(({ label, key, placeholder, type }) => (
             <div key={key}>
               <label style={{ display: "block", fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: "0.2em", color: C.green, textShadow: C.greenGlowSm, marginBottom: 8 }}>{label}</label>
-              <input
-                required type={type} placeholder={placeholder}
-                value={form[key as keyof typeof form]}
+              <input required type={type} placeholder={placeholder} value={form[key as keyof typeof form]}
                 onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
                 style={{ ...styledInput("34,255,102"), border: "1px solid rgba(34,255,102,0.2)" }}
                 onFocus={(e) => { e.target.style.borderColor = C.green; e.target.style.boxShadow = "0 0 8px rgba(34,255,102,0.25)"; }}
@@ -301,13 +352,7 @@ function DonateModal({ open, onClose, amount }: { open: boolean; onClose: () => 
             </div>
           ))}
           <button type="submit" disabled={loading}
-            style={{
-              padding: "13px 0", background: "transparent",
-              border: `1px solid ${C.green}`, borderRadius: 6,
-              color: C.green, fontFamily: "'Orbitron', sans-serif", fontSize: 12, fontWeight: 600,
-              letterSpacing: "0.16em", cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.7 : 1,
-              boxShadow: loading ? "none" : C.greenGlow, textShadow: C.greenGlowSm,
-            }}>
+            style={{ padding: "13px 0", background: "transparent", border: `1px solid ${C.green}`, borderRadius: 6, color: C.green, fontFamily: "'Orbitron', sans-serif", fontSize: 12, fontWeight: 600, letterSpacing: "0.16em", cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.7 : 1, boxShadow: loading ? "none" : C.greenGlow, textShadow: C.greenGlowSm }}>
             {loading ? "CONNECTING…" : "PROCEED TO PAYMENT →"}
           </button>
         </form>
@@ -316,22 +361,11 @@ function DonateModal({ open, onClose, amount }: { open: boolean; onClose: () => 
   );
 }
 
-// ─────────────── Feature cards data ───────────────
-const FEATURE_CARDS = [
-  { icon: "◉", iconColor: C.cyan, title: "Customer Management", body: "Add, track and manage all your subscribers from a clean dashboard. See who's active, expiring, or lapsed at a glance." },
-  { icon: "◈", iconColor: "#b14bff", title: "Renewal Reminders", body: "Automated notifications 7 days before each subscription expires, so you never miss a renewal window." },
-  { icon: "◫", iconColor: "#4ade80", title: "Custom Signup Links", body: "Each reseller gets a unique link to share with their customers. New signups flow straight into their inbox." },
-  { icon: "◬", iconColor: "#f0227a", title: "Analytics & Export", body: "Track active vs expired counts and export your full customer list to CSV anytime. Data is always yours." },
-];
-
-// ─────────────── Main page ───────────────
 export default function LandingPage() {
   const [, setLocation] = useLocation();
   const [modalOpen, setModalOpen] = useState(false);
   const [donateModalOpen, setDonateModalOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<"monthly" | "annual">("monthly");
-
-  // Donation state
   const [presetAmount, setPresetAmount] = useState("15");
   const [customAmount, setCustomAmount] = useState("");
   const effectiveAmount = customAmount || presetAmount;
@@ -347,28 +381,13 @@ export default function LandingPage() {
       <GlowBlobs />
 
       {/* ═══ HEADER ═══ */}
-      <header style={{
-        position: "fixed", top: 0, left: 0, right: 0, zIndex: 100, height: 68,
-        display: "flex", alignItems: "center", padding: "0 32px", justifyContent: "space-between",
-        background: "rgba(10,10,20,0.85)", backdropFilter: "blur(12px)",
-        borderBottom: "1px solid rgba(34,240,219,0.12)",
-      }}>
-        {/* Logo — SVG orbital S icon + wordmark (matches reference) */}
-        <div
-          onClick={() => setLocation("/")}
-          style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}
-        >
-          {/* Orbital S icon */}
+      <header style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 100, height: 68, display: "flex", alignItems: "center", padding: "0 32px", justifyContent: "space-between", background: "rgba(10,10,20,0.85)", backdropFilter: "blur(12px)", borderBottom: "1px solid rgba(34,240,219,0.12)" }}>
+        <div onClick={() => setLocation("/")} style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
           <svg width="46" height="46" viewBox="0 0 46 46" fill="none" style={{ filter: "drop-shadow(0 0 6px #22f0db) drop-shadow(0 0 12px rgba(34,240,219,0.4))", flexShrink: 0 }}>
-            {/* Outer orbit ring */}
             <ellipse cx="23" cy="23" rx="21" ry="21" stroke="#22f0db" strokeWidth="1.2" strokeDasharray="5 3" opacity="0.5" />
-            {/* Inner orbit ring */}
             <ellipse cx="23" cy="23" rx="14" ry="14" stroke="#4ab8ff" strokeWidth="1" strokeDasharray="3 4" opacity="0.6" transform="rotate(45 23 23)" />
-            {/* S letter */}
             <text x="23" y="29" textAnchor="middle" fontFamily="'Orbitron', sans-serif" fontWeight="800" fontSize="18" fill="url(#sGrad)">S</text>
-            {/* Arrow tip top-right */}
             <polyline points="36,10 40,8 38,12" stroke="#22f0db" strokeWidth="1.5" strokeLinejoin="round" fill="none" opacity="0.8" />
-            {/* Arrow tip bottom-left */}
             <polyline points="10,36 6,38 8,34" stroke="#4ab8ff" strokeWidth="1.5" strokeLinejoin="round" fill="none" opacity="0.8" />
             <defs>
               <linearGradient id="sGrad" x1="0" y1="0" x2="1" y2="1">
@@ -377,35 +396,22 @@ export default function LandingPage() {
               </linearGradient>
             </defs>
           </svg>
-          {/* Wordmark */}
           <div>
             <div style={{ fontFamily: "'Orbitron', sans-serif", fontSize: 15, fontWeight: 800, color: "#b0dff0", letterSpacing: "0.2em", lineHeight: 1, textShadow: "0 0 10px rgba(34,200,240,0.6)" }}>SUBSCRIPT</div>
             <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 8, color: "rgba(154,180,200,0.5)", letterSpacing: "0.13em", marginTop: 4, textTransform: "uppercase" }}>SMART SUBSCRIPTION SOLUTIONS</div>
           </div>
         </div>
-
         <nav style={{ display: "flex", gap: 32 }} className="hidden md:flex">
           {["Features", "Pricing"].map((l) => (
             <a key={l} href={`#${l.toLowerCase()}`} style={navLink}
               onMouseOver={(e) => (e.currentTarget.style.color = "#fff")}
-              onMouseOut={(e) => (e.currentTarget.style.color = C.gray)}>
-              {l}
-            </a>
+              onMouseOut={(e) => (e.currentTarget.style.color = C.gray)}>{l}</a>
           ))}
         </nav>
-
-        {/* LAUNCH → opens signup modal */}
-        <button
-          onClick={() => openSignupModal("monthly")}
-          style={{
-            background: "transparent", border: `1px solid ${C.mag}`, borderRadius: 8,
-            padding: "8px 20px", color: C.mag, fontFamily: "'Orbitron', sans-serif",
-            fontSize: 11, fontWeight: 600, letterSpacing: "0.18em", cursor: "pointer",
-            boxShadow: C.magGlowSm, textShadow: C.magGlowSm,
-          }}
+        <button onClick={() => openSignupModal("monthly")}
+          style={{ background: "transparent", border: `1px solid ${C.mag}`, borderRadius: 8, padding: "8px 20px", color: C.mag, fontFamily: "'Orbitron', sans-serif", fontSize: 11, fontWeight: 600, letterSpacing: "0.18em", cursor: "pointer", boxShadow: C.magGlowSm, textShadow: C.magGlowSm }}
           onMouseOver={(e) => { e.currentTarget.style.boxShadow = C.magGlow; e.currentTarget.style.background = "rgba(177,75,255,0.06)"; }}
-          onMouseOut={(e) => { e.currentTarget.style.boxShadow = C.magGlowSm; e.currentTarget.style.background = "transparent"; }}
-        >
+          onMouseOut={(e) => { e.currentTarget.style.boxShadow = C.magGlowSm; e.currentTarget.style.background = "transparent"; }}>
           LAUNCH ✦
         </button>
       </header>
@@ -413,15 +419,14 @@ export default function LandingPage() {
       {/* ═══ HERO ═══ */}
       <section style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "120px 24px 80px", position: "relative", zIndex: 1 }}>
         <PerspectiveGrid />
-        {/* Eyebrow */}
         <div style={{ display: "inline-flex", alignItems: "center", gap: 8, border: `1px solid ${C.cyan}`, borderRadius: 100, padding: "6px 18px", background: "rgba(34,240,219,0.04)", boxShadow: "0 0 12px rgba(34,240,219,0.15)", marginBottom: 40, position: "relative", zIndex: 1 }}>
           <span style={{ fontSize: 14 }}>⚡</span>
           <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: "0.22em", color: C.cyan, textShadow: C.cyanGlowSm }}>NEXT-GEN SUBSCRIPTION MANAGEMENT</span>
         </div>
-        {/* Headline */}
+        {/* Headline — SUBSCRIPTIONS full size cyan, SUPERCHARGED ~62% silver-gray */}
         <h1 style={{ fontFamily: "'Orbitron', sans-serif", lineHeight: 1.0, marginBottom: 10, position: "relative", zIndex: 1 }}>
           <span style={{ display: "block", fontSize: "clamp(40px, 8vw, 88px)", fontWeight: 900, color: C.cyan, textShadow: `0 0 10px ${C.cyan}, 0 0 30px rgba(34,240,219,0.5), 0 0 60px rgba(34,240,219,0.2)`, letterSpacing: "0.05em" }}>SUBSCRIPTIONS.</span>
-          <span style={{ display: "block", fontSize: "clamp(40px, 8vw, 88px)", fontWeight: 900, color: "#e8eaf0", letterSpacing: "0.05em", marginTop: 4 }}>SUPERCHARGED.</span>
+          <span style={{ display: "block", fontSize: "clamp(25px, 5vw, 57px)", fontWeight: 900, color: "#a0aab8", textShadow: "0 0 8px rgba(160,170,184,0.25)", letterSpacing: "0.05em", marginTop: 6 }}>SUPERCHARGED.</span>
         </h1>
         <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: "clamp(14px, 2vw, 18px)", color: C.gray, maxWidth: 600, lineHeight: 1.7, marginTop: 24, marginBottom: 44, position: "relative", zIndex: 1 }}>
           The only tool your reseller business needs to track customers, automate renewals, and scale revenue — from the future.
@@ -434,11 +439,15 @@ export default function LandingPage() {
         </button>
       </section>
 
-      {/* ═══ STATS ═══ */}
+      {/* ═══ STATS — each in its own dark card ═══ */}
       <section style={{ borderTop: "1px solid rgba(34,240,219,0.1)", borderBottom: "1px solid rgba(34,240,219,0.1)", padding: "48px 24px", position: "relative", zIndex: 1 }}>
-        <div style={{ maxWidth: 900, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 32, textAlign: "center" }}>
-          {[{ icon: "🌌", value: "2,847", label: "Active Resellers" }, { icon: "⚡", value: "$1.2M", label: "Managed Monthly" }, { icon: "🎯", value: "99.9%", label: "Uptime" }].map((s) => (
-            <div key={s.label}>
+        <div style={{ maxWidth: 900, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 24, textAlign: "center" }}>
+          {[
+            { icon: "🌌", value: "2,847", label: "Active Resellers" },
+            { icon: "⚡", value: "$1.2M", label: "Managed Monthly" },
+            { icon: "🎯", value: "99.9%", label: "Uptime" },
+          ].map((s) => (
+            <div key={s.label} style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(34,240,219,0.14)", borderRadius: 12, padding: "28px 20px", backdropFilter: "blur(8px)" }}>
               <div style={{ fontSize: 28, marginBottom: 8 }}>{s.icon}</div>
               <div style={{ fontFamily: "'Orbitron', sans-serif", fontSize: "clamp(28px, 4vw, 42px)", fontWeight: 800, color: C.cyan, textShadow: C.cyanGlow, letterSpacing: "0.04em" }}>{s.value}</div>
               <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, letterSpacing: "0.18em", color: C.gray, textTransform: "uppercase", marginTop: 4 }}>{s.label}</div>
@@ -452,20 +461,24 @@ export default function LandingPage() {
         <div style={{ maxWidth: 1100, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 64 }}>
             <SectionLabel>// SYSTEM CAPABILITIES</SectionLabel>
-            <h2 style={{ fontFamily: "'Chakra Petch', sans-serif", fontSize: "clamp(28px, 4vw, 44px)", fontWeight: 700, color: "#e8eaf0", marginBottom: 14, letterSpacing: "0.02em" }}>
-              Built for resellers who{" "}
-              <span style={{ color: C.cyan, textShadow: C.cyanGlowSm }}>mean business</span>
+            {/* Entire heading is white — no cyan highlight */}
+            <h2 style={{ fontFamily: "'Chakra Petch', sans-serif", fontSize: "clamp(28px, 4vw, 44px)", fontWeight: 700, color: "#ffffff", marginBottom: 14, letterSpacing: "0.02em" }}>
+              Built for resellers who mean business
             </h2>
             <p style={{ color: C.gray, fontSize: 16, fontFamily: "'Space Grotesk', sans-serif" }}>Everything you need to run a subscription empire, in one place.</p>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 20 }}>
             {FEATURE_CARDS.map((card) => (
-              <div key={card.title}
-                style={{ position: "relative", background: "rgba(255,255,255,0.025)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 12, padding: "32px 28px 28px", backdropFilter: "blur(8px)", transition: "border-color 0.2s, box-shadow 0.2s" }}
-                onMouseOver={(e) => { e.currentTarget.style.borderColor = `${card.iconColor}30`; e.currentTarget.style.boxShadow = `0 0 20px ${card.iconColor}12`; }}
-                onMouseOut={(e) => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.07)"; e.currentTarget.style.boxShadow = "none"; }}>
+              <div
+                key={card.title}
+                className="feature-card"
+                data-accent={card.accent}
+                style={{ background: "rgba(255,255,255,0.025)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 12, padding: "32px 28px 28px", backdropFilter: "blur(8px)" }}
+              >
                 <CornerBracket color={card.iconColor} />
-                <div style={{ width: 44, height: 44, borderRadius: 10, background: `${card.iconColor}15`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, color: card.iconColor, textShadow: `0 0 8px ${card.iconColor}`, marginBottom: 18, border: `1px solid ${card.iconColor}25` }}>{card.icon}</div>
+                <div style={{ width: 44, height: 44, borderRadius: 10, background: `${card.iconColor}15`, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 18, border: `1px solid ${card.iconColor}25`, filter: `drop-shadow(0 0 6px ${card.iconColor}80)` }}>
+                  {card.icon}
+                </div>
                 <h3 style={{ fontFamily: "'Chakra Petch', sans-serif", fontSize: 16, fontWeight: 600, color: "#e8eaf0", marginBottom: 10, letterSpacing: "0.02em" }}>{card.title}</h3>
                 <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 14, color: C.gray, lineHeight: 1.7 }}>{card.body}</p>
               </div>
@@ -484,12 +497,32 @@ export default function LandingPage() {
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 24 }}>
             {([
-              { name: "Monthly", badge: null, price: "$29", period: "/ per month", sub: "Billed monthly. Cancel anytime.", features: ["Unlimited subscribers", "Customer signup link", "Push notifications", "CSV export", "New signup inbox"], plan: "monthly" as const, accent: C.cyan, accentGlow: C.cyanGlowSm },
-              { name: "Annual", badge: "BEST VALUE", price: "$249", period: "/ per year · save $99", sub: "Billed once yearly. Best value.", features: ["Everything in Monthly", "Priority support", "Early access to features", "Save $99 per year"], plan: "annual" as const, accent: C.mag, accentGlow: C.magGlowSm },
+              {
+                name: "Monthly", badge: null, price: "$29", period: "/ per month",
+                sub: "Billed monthly. Cancel anytime.",
+                features: ["Unlimited subscribers", "Customer signup link", "Push notifications", "CSV export", "New signup inbox"],
+                plan: "monthly" as const, accent: C.cyan, accentGlow: C.cyanGlowSm, accentKey: "cyan",
+                borderColor: "rgba(34,240,219,0.2)",
+                boxShadow: "none",
+              },
+              {
+                name: "Annual", badge: "BEST VALUE", price: "$249", period: "/ per year · save $99",
+                sub: "Billed once yearly. Best value.",
+                features: ["Everything in Monthly", "Priority support", "Early access to features", "Save $99 per year"],
+                plan: "annual" as const, accent: C.mag, accentGlow: C.magGlowSm, accentKey: "mag",
+                borderColor: "rgba(177,75,255,0.4)",
+                boxShadow: "0 0 60px rgba(177,75,255,0.45), 0 0 120px rgba(177,75,255,0.22), 0 0 200px rgba(177,75,255,0.1)",
+              },
             ]).map((p) => (
-              <div key={p.name} style={{ position: "relative", background: "rgba(255,255,255,0.025)", border: `1px solid ${p.plan === "annual" ? "rgba(177,75,255,0.35)" : "rgba(34,240,219,0.2)"}`, borderRadius: 14, padding: "36px 32px", boxShadow: p.plan === "annual" ? "0 0 30px rgba(177,75,255,0.12)" : "none", backdropFilter: "blur(8px)" }}>
+              <div
+                key={p.name}
+                className="pricing-card"
+                data-accent={p.accentKey}
+                style={{ background: "rgba(255,255,255,0.025)", border: `1px solid ${p.borderColor}`, borderRadius: 14, padding: "36px 32px", boxShadow: p.boxShadow, backdropFilter: "blur(8px)" }}
+              >
+                {/* BEST VALUE — green outlined pill */}
                 {p.badge && (
-                  <div style={{ position: "absolute", top: -13, left: "50%", transform: "translateX(-50%)", background: C.mag, borderRadius: 100, padding: "4px 14px", fontFamily: "'Orbitron', sans-serif", fontSize: 9, fontWeight: 700, letterSpacing: "0.2em", color: "#fff", boxShadow: C.magGlow, whiteSpace: "nowrap" }}>{p.badge}</div>
+                  <div style={{ position: "absolute", top: -13, left: "50%", transform: "translateX(-50%)", background: "transparent", border: `1.5px solid ${C.green}`, borderRadius: 100, padding: "4px 14px", fontFamily: "'Orbitron', sans-serif", fontSize: 9, fontWeight: 700, letterSpacing: "0.2em", color: C.green, textShadow: C.greenGlowSm, boxShadow: `0 0 8px rgba(34,255,102,0.3)`, whiteSpace: "nowrap" }}>{p.badge}</div>
                 )}
                 <div style={{ fontFamily: "'Chakra Petch', sans-serif", fontSize: 13, letterSpacing: "0.16em", color: C.gray, textTransform: "uppercase", marginBottom: 18 }}>{p.name}</div>
                 <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginBottom: 6 }}>
@@ -500,7 +533,8 @@ export default function LandingPage() {
                 <ul style={{ listStyle: "none", padding: 0, margin: "0 0 32px", display: "flex", flexDirection: "column", gap: 10 }}>
                   {p.features.map((f) => (
                     <li key={f} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                      <span style={{ color: p.accent, textShadow: p.accentGlow, flexShrink: 0 }}>✓</span>
+                      {/* ▸ green arrow marker */}
+                      <span style={{ color: C.green, textShadow: C.greenGlowSm, flexShrink: 0, fontSize: 13 }}>▸</span>
                       <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 14, color: "rgba(232,234,240,0.8)" }}>{f}</span>
                     </li>
                   ))}
@@ -517,102 +551,39 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ═══ DONATIONS — matching green reference design ═══ */}
+      {/* ═══ DONATIONS ═══ */}
       <section style={{ padding: "100px 24px", borderTop: "1px solid rgba(34,255,102,0.08)", position: "relative", zIndex: 1 }}>
         <div style={{ maxWidth: 580, margin: "0 auto" }}>
-          {/* Green-bordered card matching reference */}
-          <div style={{
-            background: "rgba(4,18,8,0.9)",
-            border: `1px solid ${C.green}`,
-            borderRadius: 12,
-            boxShadow: `0 0 30px rgba(34,255,102,0.2), 0 0 60px rgba(34,255,102,0.08), inset 0 0 40px rgba(34,255,102,0.02)`,
-            padding: "40px 36px",
-            textAlign: "center",
-          }}>
+          <div style={{ background: "rgba(4,18,8,0.9)", border: `1px solid ${C.green}`, borderRadius: 12, boxShadow: `0 0 30px rgba(34,255,102,0.2), 0 0 60px rgba(34,255,102,0.08), inset 0 0 40px rgba(34,255,102,0.02)`, padding: "40px 36px", textAlign: "center" }}>
             <SectionLabel color={C.green}>// SUPPORT THE PROJECT</SectionLabel>
             <h2 style={{ fontFamily: "'Chakra Petch', sans-serif", fontSize: 32, fontWeight: 700, color: "#fff", marginBottom: 14, letterSpacing: "0.01em" }}>Buy us a coffee</h2>
             <p style={{ color: C.gray, fontSize: 14, lineHeight: 1.7, fontFamily: "'Space Grotesk', sans-serif", marginBottom: 32, maxWidth: 420, margin: "0 auto 32px" }}>
               Like what we're building? Chip in any amount — no account, no sign-up. Straight to secure checkout.
             </p>
-
-            {/* Preset amount buttons */}
             <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap", marginBottom: 14 }}>
               {["5", "15", "25", "50"].map((a) => {
                 const active = presetAmount === a && !customAmount;
                 return (
-                  <button key={a} type="button"
-                    onClick={() => { setPresetAmount(a); setCustomAmount(""); }}
-                    style={{
-                      padding: "10px 24px",
-                      background: active ? "rgba(34,255,102,0.1)" : "transparent",
-                      border: `1px solid ${active ? C.green : "rgba(34,255,102,0.4)"}`,
-                      borderRadius: 6,
-                      color: active ? C.green : "rgba(34,255,102,0.7)",
-                      fontFamily: "'Orbitron', sans-serif",
-                      fontSize: 13, fontWeight: 600, cursor: "pointer",
-                      boxShadow: active ? C.greenGlowSm : "none",
-                      textShadow: active ? C.greenGlowSm : "none",
-                      transition: "all 0.15s",
-                      minWidth: 72,
-                    }}>
+                  <button key={a} type="button" onClick={() => { setPresetAmount(a); setCustomAmount(""); }}
+                    style={{ padding: "10px 24px", background: active ? "rgba(34,255,102,0.1)" : "transparent", border: `1px solid ${active ? C.green : "rgba(34,255,102,0.4)"}`, borderRadius: 6, color: active ? C.green : "rgba(34,255,102,0.7)", fontFamily: "'Orbitron', sans-serif", fontSize: 13, fontWeight: 600, cursor: "pointer", boxShadow: active ? C.greenGlowSm : "none", textShadow: active ? C.greenGlowSm : "none", transition: "all 0.15s", minWidth: 72 }}>
                     ${a}
                   </button>
                 );
               })}
             </div>
-
-            {/* Custom amount input */}
             <div style={{ position: "relative", marginBottom: 16 }}>
-              <span style={{
-                position: "absolute", left: 16, top: "50%", transform: "translateY(-50%)",
-                fontFamily: "'Orbitron', sans-serif", fontSize: 16, fontWeight: 700,
-                color: customAmount ? C.green : "rgba(34,255,102,0.4)",
-                textShadow: customAmount ? C.greenGlowSm : "none",
-                pointerEvents: "none",
-              }}>$</span>
-              <input
-                type="number" min="1" step="0.01"
-                placeholder="0.00"
-                value={customAmount}
+              <span style={{ position: "absolute", left: 16, top: "50%", transform: "translateY(-50%)", fontFamily: "'Orbitron', sans-serif", fontSize: 16, fontWeight: 700, color: customAmount ? C.green : "rgba(34,255,102,0.4)", textShadow: customAmount ? C.greenGlowSm : "none", pointerEvents: "none" }}>$</span>
+              <input type="number" min="1" step="0.01" placeholder="0.00" value={customAmount}
                 onChange={(e) => { setCustomAmount(e.target.value); setPresetAmount(""); }}
-                style={{
-                  width: "100%", boxSizing: "border-box",
-                  padding: "14px 16px 14px 38px",
-                  background: "rgba(34,255,102,0.04)",
-                  border: `1px solid ${customAmount ? C.green : "rgba(34,255,102,0.3)"}`,
-                  borderRadius: 6, color: C.green,
-                  fontFamily: "'Orbitron', sans-serif", fontSize: 18, fontWeight: 600,
-                  outline: "none", textAlign: "left",
-                  boxShadow: customAmount ? `0 0 10px rgba(34,255,102,0.15)` : "none",
-                  letterSpacing: "0.04em",
-                }}
+                style={{ width: "100%", boxSizing: "border-box", padding: "14px 16px 14px 38px", background: "rgba(34,255,102,0.04)", border: `1px solid ${customAmount ? C.green : "rgba(34,255,102,0.3)"}`, borderRadius: 6, color: C.green, fontFamily: "'Orbitron', sans-serif", fontSize: 18, fontWeight: 600, outline: "none", textAlign: "left", boxShadow: customAmount ? `0 0 10px rgba(34,255,102,0.15)` : "none", letterSpacing: "0.04em" }}
                 onFocus={(e) => { e.target.style.borderColor = C.green; e.target.style.boxShadow = `0 0 12px rgba(34,255,102,0.2)`; }}
                 onBlur={(e) => { if (!customAmount) { e.target.style.borderColor = "rgba(34,255,102,0.3)"; e.target.style.boxShadow = "none"; } }}
               />
             </div>
-
-            {/* Donate button → opens modal */}
-            <button
-              onClick={() => {
-                if (!effectiveAmount || parseFloat(effectiveAmount) <= 0) return;
-                setDonateModalOpen(true);
-              }}
-              style={{
-                width: "100%", padding: "15px 0",
-                background: "transparent",
-                border: `1px solid ${C.green}`,
-                borderRadius: 6,
-                color: C.green,
-                fontFamily: "'Orbitron', sans-serif",
-                fontSize: 13, fontWeight: 700, letterSpacing: "0.2em",
-                cursor: "pointer",
-                boxShadow: C.greenGlow,
-                textShadow: C.greenGlowSm,
-                transition: "all 0.2s",
-              }}
+            <button onClick={() => { if (!effectiveAmount || parseFloat(effectiveAmount) <= 0) return; setDonateModalOpen(true); }}
+              style={{ width: "100%", padding: "15px 0", background: "transparent", border: `1px solid ${C.green}`, borderRadius: 6, color: C.green, fontFamily: "'Orbitron', sans-serif", fontSize: 13, fontWeight: 700, letterSpacing: "0.2em", cursor: "pointer", boxShadow: C.greenGlow, textShadow: C.greenGlowSm, transition: "all 0.2s" }}
               onMouseOver={(e) => { e.currentTarget.style.background = "rgba(34,255,102,0.07)"; }}
-              onMouseOut={(e) => { e.currentTarget.style.background = "transparent"; }}
-            >
+              onMouseOut={(e) => { e.currentTarget.style.background = "transparent"; }}>
               DONATE →
             </button>
           </div>
@@ -626,7 +597,6 @@ export default function LandingPage() {
         </p>
       </footer>
 
-      {/* ═══ MODALS ═══ */}
       <SignupModal open={modalOpen} onClose={() => setModalOpen(false)} plan={selectedPlan} />
       <DonateModal open={donateModalOpen} onClose={() => setDonateModalOpen(false)} amount={effectiveAmount} />
     </div>

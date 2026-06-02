@@ -1,0 +1,57 @@
+Apply these changes to the existing Subscript site so it matches the original design.
+
+1) HERO — "SUPERCHARGED."
+   Make it noticeably smaller than "SUBSCRIPTIONS." (about 60–65% of its size) and change
+   its color from bright white to a soft silver-gray with only a faint glow.
+
+2) STATS ROW
+   Wrap each of the three stats (2,847 / $1.2M / 99.9%) in its own dark rounded card with a
+   visible faint border — instead of floating them directly on the background.
+
+3) FEATURES HEADING
+   Make the entire line "Built for resellers who mean business" white. Remove the cyan
+   highlight currently on "mean business".
+
+4) FEATURE ICONS
+   Replace the current generic glyphs with meaningful icons, keeping each icon's color:
+   - Customer Management → a people/contacts icon (CYAN)
+   - Renewal Reminders → a bell icon (PURPLE)
+   - Custom Signup Links → a link/chain icon (GREEN)
+   - Analytics & Export → a bar-chart icon (PINK)
+
+5) FEATURE BODY TEXT (restore the original wording)
+   - Customer Management: "Add, track and manage all your subscribers from a clean mobile
+     app. See who's active, expiring, or lapsed at a glance."
+   - Renewal Reminders: "Automated push notifications 7 days before each subscription
+     expires, so you never miss a renewal."
+   - Analytics & Export: "Track revenue, active vs expired counts, and export your full
+     customer list to CSV anytime."
+   (Custom Signup Links text is already correct.)
+
+6) PRICING BULLET MARKERS
+   Change the checkmarks (✓) to small green right-arrow markers (▸) on both plans.
+
+7) "BEST VALUE" BADGE
+   Change it from a solid filled magenta pill to a GREEN-OUTLINED pill (transparent fill,
+   green border, green text).
+
+8) ANNUAL CARD GLOW
+   Give the Annual pricing card a strong, large PURPLE glow halo around the whole card (a
+   wide soft purple box-shadow) so it clearly pops next to the Monthly card — not just a
+   thin border.
+
+9) CARD HOVER ANIMATION (apply to the 4 feature cards; also apply to the 2 pricing cards
+   for consistency)
+   - Behind each card, place a soft blurred glow element that matches the card's accent
+     color (cyan / purple / green / pink for features; cyan and magenta for pricing). In
+     the resting state it sits at low intensity (e.g. ~20–30% opacity, behind the card).
+   - On hover, with a smooth transition (~0.28s ease):
+       • the card lifts upward — transform: translateY(-10px);
+       • the glow behind it brightens and spreads — increase the blurred glow's opacity
+         (e.g. to ~70–80%) and scale/blur so the light visibly intensifies behind the card;
+       • the card's own border brightens to its accent color and gains a stronger
+         box-shadow.
+   - Implementation hint: use a ::before/::after pseudo-element positioned behind the card
+     (filter: blur(...) + the accent color), transition opacity + transform on it, and put
+     translateY + box-shadow transitions on the card itself. Use will-change: transform for
+     smoothness. Keep everything CSS-only.
