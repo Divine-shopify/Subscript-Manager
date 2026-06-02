@@ -1,0 +1,110 @@
+Build a single-page marketing site + signup flow called "Subscript" — a subscription-
+management SaaS for reseller businesses. Recreate the exact look and structure below.
+
+=== OVERALL VISUAL STYLE ===
+- Theme: dark, futuristic "cyberpunk/HUD" aesthetic.
+- Background: near-black with a dark navy-purple tint (~#0a0a14). Overlay a faint
+  perspective grid, soft radial glows in teal and purple, and tiny scattered
+  star/particle dots.
+- Primary accent: glowing cyan/teal (~#22f0db) used for the main headline, labels,
+  icons, and focus states — always with a neon glow/blur.
+- Secondary accent: magenta/purple (~#b14bff / #c026d3) used for primary buttons
+  (transparent fill + glowing border + glowing text).
+- Body/secondary text: muted gray (~#9aa3b2).
+- Fonts: a wide, blocky techno display font for the big hero word (Orbitron-style);
+  a rounded techno font for section/card headings (Chakra Petch / Rajdhani-style);
+  a monospace-ish font for body and labels. All labels are UPPERCASE with wide
+  letter-spacing in cyan.
+- Fully responsive; mobile-first.
+
+=== 1. HEADER (fixed top, thin divider line beneath) ===
+- Left: glowing cyan circular emblem logo + "SUBSCRIPT" wordmark with a tiny tagline
+  under it.
+- Center: nav links "Features" and "Pricing" (light gray).
+- Right: a "LAUNCH ✦" button — rounded rectangle, transparent fill, glowing magenta
+  border + magenta uppercase letter-spaced text, with a sparkle icon.
+
+=== 2. HERO ===
+- Eyebrow pill: dark pill with cyan glowing border, a yellow ⚡ icon, and cyan
+  uppercase text "NEXT-GEN SUBSCRIPTION MANAGEMENT".
+- Headline line 1: "SUBSCRIPTIONS." in huge bright-cyan blocky font with strong neon
+  glow.
+- Headline line 2: "SUPERCHARGED." in light gray/white, same techno font, no glow.
+- Subhead (gray): "The only tool your reseller business needs to track customers,
+  automate renewals, and scale revenue — from the future."
+- CTA button: "INITIATE ACCESS →" with a glowing cyan/teal style. Opens the signup
+  modal (section 6).
+
+=== 3. STATS ROW (3 items, each icon + number + label) ===
+- 🌌  2,847  — Active Resellers
+- ⚡  $1.2M  — Managed Monthly
+- 🎯  99.9%  — Uptime
+
+=== 4. FEATURES SECTION ===
+- Small label: "// SYSTEM CAPABILITIES" (cyan, mono).
+- Heading: "Built for resellers who mean business" ("mean business" emphasized).
+- Subhead: "Everything you need to run a subscription empire, in one place."
+- 4 cards, dark glassy panels with rounded corners and a small glowing corner bracket
+  in the top-left. Each card: colored icon in a rounded square, bold title, gray body.
+  1) Customer Management — CYAN people/contacts icon. "Add, track and manage all your
+     subscribers from a clean mobile app. See who's active, expiring, or lapsed at a
+     glance."
+  2) Renewal Reminders — PURPLE bell icon. "Automated push notifications 7 days before
+     each subscription expires, so you never miss a renewal."
+  3) Custom Signup Links — GREEN link icon. "Each reseller gets a unique link to share
+     with their customers. New signups flow straight into their inbox."
+  4) Analytics & Export — MAGENTA bar-chart icon. "Track revenue, active vs expired
+     counts, and export your full customer list to CSV anytime."
+
+=== 5. PRICING SECTION ===
+- Label: "// PRICING MATRIX". Heading: "One price. Everything included."
+- Subhead: "No hidden fees. No per-seat charges. Cancel anytime."
+- Two pricing cards:
+  • Monthly — "$29 / per month", "Billed monthly. Cancel anytime." Feature list:
+    Unlimited subscribers; Customer signup link; Push notifications; CSV export;
+    New signup inbox. Button: "GET STARTED".
+  • Annual — marked "BEST VALUE" badge. "$249 / per year · save $99",
+    "Billed once yearly. Best value." Feature list: Everything in Monthly; Priority
+    support; Early access to features; Save $99 per year. Button: "GET STARTED".
+  - GET STARTED buttons open the signup modal / start Stripe checkout for that plan.
+
+=== 6. SIGNUP MODAL — "INITIALIZE ACCOUNT" ===
+- Centered dark modal over a dimmed backdrop. Rounded corners, subtle purple outer
+  glow, and an ANIMATED GRADIENT TOP BORDER cycling purple → blue → cyan → green.
+- Top-right: a small square-bordered "✕" close button.
+- Heading "INITIALIZE ACCOUNT" in cyan with glow.
+- Subtext (gray, 2 lines): "Enter your details and you'll be taken to secure checkout.
+  Your API key appears immediately after payment."
+- Field 1 — label "BUSINESS NAME" (cyan), input with cyan focus border, placeholder
+  "Acme Subscriptions".
+- Field 2 — label "EMAIL ADDRESS" (cyan), input, placeholder "you@yourbusiness.com".
+- Submit button: "PROCEED TO PAYMENT →" — transparent fill, glowing magenta border +
+  magenta text. While submitting it shows a "CONNECTING…" loading state.
+- On submit: call backend to create a Stripe Checkout Session for the chosen plan and
+  redirect to Stripe-hosted checkout.
+
+=== 7. DONATION SECTION ===
+- Label: "// SUPPORT THE PROJECT". Heading: "Buy us a coffee".
+- Text: "Like what we're building? Chip in any amount — no account, no sign-up.
+  Straight to secure checkout."
+- Preset amount buttons: $5, $15, $25, $50, plus a custom "$___" input.
+- Button: "DONATE →" — opens a Stripe one-off checkout for the chosen amount.
+
+=== 8. FOOTER ===
+- "SUBSCRIPT — Built for subscription businesses everywhere."
+
+=== PAYMENTS (Stripe Checkout, hosted) ===
+- Use Stripe Checkout (do not rebuild the card UI). Three flows:
+  • Monthly subscription — "Subscribe to Subscript Monthly", $29.00 per month,
+    description "Full access to Subscript — manage subscriptions, track renewals, and
+    grow your business."
+  • Annual subscription — "Subscribe to Subscript Annual", $249.00 per year
+    ($20.75/month billed annually), description "Full access to Subscript, billed
+    annually. Save $99 vs monthly."
+  • Donation — one-off payment for the selected amount.
+- After successful payment, generate and display the user's API key immediately.
+
+=== STACK SUGGESTION ===
+- Frontend: React + Tailwind (or plain HTML/CSS/JS). Backend: Node/Express or Supabase
+  Edge Functions for creating Stripe Checkout sessions and issuing API keys.
+- Keep all Stripe keys in environment variables, never in the repo.
