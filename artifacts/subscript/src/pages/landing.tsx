@@ -72,16 +72,12 @@ const GLOBAL_CSS = `
 }
 /* ── SUBSCRIPTIONS scroll-blink (fires on re-entry into viewport) ── */
 @keyframes subs-scroll-blink {
-  0%   { color: #22f0db; text-shadow: 0 0 10px #22f0db, 0 0 30px rgba(34,240,219,0.5); }
-  16%  { color: #ff5555; text-shadow: 0 0 14px #ff5555, 0 0 32px rgba(255,85,85,0.65), 0 0 56px rgba(255,85,85,0.3); }
-  30%  { color: rgba(255,75,75,0.08); text-shadow: none; }
-  46%  { color: #ff5555; text-shadow: 0 0 14px #ff5555, 0 0 32px rgba(255,85,85,0.65); }
-  60%  { color: rgba(255,75,75,0.08); text-shadow: none; }
-  76%  { color: #ff8888; text-shadow: 0 0 10px #ff8888, 0 0 22px rgba(255,85,85,0.45); }
+  0%   { color: #22f0db; text-shadow: 0 0 10px #22f0db, 0 0 30px rgba(34,240,219,0.5), 0 0 60px rgba(34,240,219,0.2); }
+  40%  { color: #ff6666; text-shadow: 0 0 16px #ff6666, 0 0 40px rgba(255,80,80,0.55), 0 0 70px rgba(255,80,80,0.25); }
   100% { color: #22f0db; text-shadow: 0 0 10px #22f0db, 0 0 30px rgba(34,240,219,0.5), 0 0 60px rgba(34,240,219,0.2); }
 }
 .subscriptions-blink {
-  animation: subs-scroll-blink 0.82s ease-out forwards !important;
+  animation: subs-scroll-blink 2s ease-in-out forwards !important;
 }
 
 /* ── Feature card hover — reduced glow ── */
@@ -692,10 +688,31 @@ export default function LandingPage() {
             {/* Donate button */}
             <button
               onClick={() => { if (!effectiveAmount || parseFloat(effectiveAmount) <= 0) return; setDonateModalOpen(true); }}
-              style={{ width: "100%", padding: "15px 0", background: "rgba(34,255,102,0.04)", border: `1.5px solid ${C.green}`, borderRadius: 8, color: C.green, fontFamily: "'Orbitron', sans-serif", fontSize: 12, fontWeight: 800, letterSpacing: "0.24em", cursor: "pointer", boxShadow: `0 0 14px rgba(34,255,102,0.28), inset 0 1px 0 rgba(34,255,102,0.1)`, textShadow: `0 0 8px rgba(34,255,102,0.5)`, transition: "all 0.18s ease" }}
-              onMouseOver={(e) => { e.currentTarget.style.background = "rgba(34,255,102,0.1)"; e.currentTarget.style.boxShadow = `0 0 22px rgba(34,255,102,0.4), inset 0 1px 0 rgba(34,255,102,0.15)`; }}
-              onMouseOut={(e) => { e.currentTarget.style.background = "rgba(34,255,102,0.04)"; e.currentTarget.style.boxShadow = `0 0 14px rgba(34,255,102,0.28), inset 0 1px 0 rgba(34,255,102,0.1)`; }}
-              onMouseDown={(e) => { e.currentTarget.style.transform = "scale(0.985)"; }}
+              style={{
+                width: "100%",
+                padding: "18px 0",
+                background: "linear-gradient(180deg, #1c1f1c 0%, #0a0d0a 100%)",
+                border: `1.5px solid ${C.green}`,
+                borderRadius: 10,
+                color: "#ffffff",
+                fontFamily: "'Orbitron', sans-serif",
+                fontSize: 13,
+                fontWeight: 800,
+                letterSpacing: "0.22em",
+                cursor: "pointer",
+                boxShadow: `0 0 16px rgba(34,255,102,0.32), 0 0 36px rgba(34,255,102,0.1), inset 0 1px 0 rgba(34,255,102,0.12)`,
+                textShadow: "none",
+                transition: "all 0.2s ease",
+              }}
+              onMouseOver={(e) => {
+                e.currentTarget.style.background = "linear-gradient(180deg, #232823 0%, #101410 100%)";
+                e.currentTarget.style.boxShadow = `0 0 26px rgba(34,255,102,0.48), 0 0 52px rgba(34,255,102,0.18), inset 0 1px 0 rgba(34,255,102,0.18)`;
+              }}
+              onMouseOut={(e) => {
+                e.currentTarget.style.background = "linear-gradient(180deg, #1c1f1c 0%, #0a0d0a 100%)";
+                e.currentTarget.style.boxShadow = `0 0 16px rgba(34,255,102,0.32), 0 0 36px rgba(34,255,102,0.1), inset 0 1px 0 rgba(34,255,102,0.12)`;
+              }}
+              onMouseDown={(e) => { e.currentTarget.style.transform = "scale(0.988)"; }}
               onMouseUp={(e) => { e.currentTarget.style.transform = "scale(1)"; }}
             >
               DONATE →
