@@ -403,11 +403,10 @@ function DonateModal({ open, onClose, amount }: { open: boolean; onClose: () => 
 export default function LandingPage() {
   const [, setLocation] = useLocation();
   const [modalOpen, setModalOpen] = useState(false);
-  const [donateModalOpen, setDonateModalOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<"monthly" | "annual">("monthly");
-  const [presetAmount, setPresetAmount] = useState("15");
-  const [customAmount, setCustomAmount] = useState("");
-  const effectiveAmount = customAmount || presetAmount;
+  const [donateAmount, setDonateAmount] = useState("15");
+  const [donateLoading, setDonateLoading] = useState(false);
+  const { toast } = useToast();
 
   // ── Scroll-blink on SUBSCRIPTIONS text ──
   const subsRef = useRef<HTMLSpanElement>(null);
@@ -428,6 +427,19 @@ export default function LandingPage() {
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+
+  async function handleDonate() {
+    const cents = Math.round(parseFloat(donateAmount) * 100);
+    if (!donateAmount || cents < 100) { toast({ title: "Minimum donation is $1", variant: "destructive" }); return; }
+    setDonateLoading(true);
+    try {
+      const res = await fetch(`${BASE}/api/billing/donations/checkout`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ amount: cents }) });
+      const d = await res.json() as { url?: string; error?: string };
+      if (d.url) window.location.href = d.url;
+      else toast({ title: d.error ?? "Connect Stripe in the Integrations tab first", variant: "destructive" });
+    } catch { toast({ title: "Network error", variant: "destructive" }); }
+    finally { setDonateLoading(false); }
+  }
 
   function openSignupModal(plan: "monthly" | "annual") { setSelectedPlan(plan); setModalOpen(true); }
 
@@ -647,12 +659,12 @@ export default function LandingPage() {
               Like what we're building? Chip in any amount — no account, no sign-up. Straight to secure checkout.
             </p>
 
-            {/* Preset buttons — centered row, fixed width each */}
+            {/* Preset buttons — clicking one sets the amount in the input below */}
             <div style={{ display: "flex", gap: 10, justifyContent: "center", marginBottom: 16 }}>
               {["5", "15", "25", "50"].map((a) => {
-                const active = presetAmount === a && !customAmount;
+                const active = donateAmount === a;
                 return (
-                  <button key={a} type="button" onClick={() => { setPresetAmount(a); setCustomAmount(""); }}
+                  <button key={a} type="button" onClick={() => setDonateAmount(a)}
                     style={{
                       width: 82,
                       padding: "11px 0",
@@ -679,23 +691,25 @@ export default function LandingPage() {
               })}
             </div>
 
-            {/* Custom amount — $ prefix box + number input */}
+            {/* Amount input — shows preset value or custom typed value */}
             <div style={{ display: "flex", marginBottom: 16, border: "1px solid rgba(45,255,92,0.6)", borderRadius: 10, overflow: "hidden", background: "rgba(5,9,20,0.85)", boxShadow: "0 0 12px rgba(45,255,92,0.2)" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 62, background: "rgba(45,255,92,0.07)", borderRight: "1px solid rgba(45,255,92,0.38)", flexShrink: 0 }}>
                 <span style={{ fontFamily: "'Orbitron', sans-serif", fontSize: 20, fontWeight: 700, color: "#2dff5c", textShadow: "0 0 12px rgba(45,255,92,0.75)" }}>$</span>
               </div>
               <input
-                type="number" min="1" step="0.01" placeholder="0.00" value={customAmount}
-                onChange={(e) => { setCustomAmount(e.target.value); setPresetAmount(""); }}
-                style={{ flex: 1, padding: "17px 18px", background: "transparent", border: "none", color: customAmount ? "#2dff5c" : "#4a5468", fontFamily: "'Orbitron', sans-serif", fontSize: 18, fontWeight: 600, outline: "none", letterSpacing: "0.07em", minWidth: 0, caretColor: "#2dff5c" }}
+                type="number" min="1" step="0.01" placeholder="0.00"
+                value={donateAmount}
+                onChange={(e) => setDonateAmount(e.target.value)}
+                style={{ flex: 1, padding: "17px 18px", background: "transparent", border: "none", color: donateAmount ? "#2dff5c" : "#4a5468", fontFamily: "'Orbitron', sans-serif", fontSize: 18, fontWeight: 600, outline: "none", letterSpacing: "0.07em", minWidth: 0, caretColor: "#2dff5c" }}
                 onFocus={(e) => { const p = e.target.parentElement as HTMLElement; p.style.borderColor = "#2dff5c"; p.style.boxShadow = "0 0 18px rgba(45,255,92,0.38)"; }}
                 onBlur={(e) => { const p = e.target.parentElement as HTMLElement; p.style.borderColor = "rgba(45,255,92,0.6)"; p.style.boxShadow = "0 0 12px rgba(45,255,92,0.2)"; }}
               />
             </div>
 
-            {/* DONATE CTA button */}
+            {/* DONATE — direct Stripe checkout */}
             <button
-              onClick={() => { if (!effectiveAmount || parseFloat(effectiveAmount) <= 0) return; setDonateModalOpen(true); }}
+              onClick={handleDonate}
+              disabled={donateLoading}
               style={{
                 width: "100%",
                 padding: "17px 0",
@@ -707,23 +721,18 @@ export default function LandingPage() {
                 fontSize: 13,
                 fontWeight: 700,
                 letterSpacing: "0.24em",
-                cursor: "pointer",
+                cursor: donateLoading ? "not-allowed" : "pointer",
+                opacity: donateLoading ? 0.7 : 1,
                 boxShadow: "0 0 22px rgba(45,255,92,0.58), 0 0 44px rgba(45,255,92,0.28), inset 0 0 24px rgba(45,255,92,0.04)",
                 textShadow: "0 0 10px rgba(45,255,92,0.65)",
                 transition: "all 0.18s ease",
               }}
-              onMouseOver={(e) => {
-                e.currentTarget.style.boxShadow = "0 0 32px rgba(45,255,92,0.75), 0 0 64px rgba(45,255,92,0.4), inset 0 0 28px rgba(45,255,92,0.07)";
-                e.currentTarget.style.background = "rgba(8,16,10,0.96)";
-              }}
-              onMouseOut={(e) => {
-                e.currentTarget.style.boxShadow = "0 0 22px rgba(45,255,92,0.58), 0 0 44px rgba(45,255,92,0.28), inset 0 0 24px rgba(45,255,92,0.04)";
-                e.currentTarget.style.background = "rgba(5,10,7,0.92)";
-              }}
-              onMouseDown={(e) => { e.currentTarget.style.transform = "scale(0.987)"; }}
+              onMouseOver={(e) => { if (!donateLoading) { e.currentTarget.style.boxShadow = "0 0 32px rgba(45,255,92,0.75), 0 0 64px rgba(45,255,92,0.4), inset 0 0 28px rgba(45,255,92,0.07)"; e.currentTarget.style.background = "rgba(8,16,10,0.96)"; } }}
+              onMouseOut={(e) => { e.currentTarget.style.boxShadow = "0 0 22px rgba(45,255,92,0.58), 0 0 44px rgba(45,255,92,0.28), inset 0 0 24px rgba(45,255,92,0.04)"; e.currentTarget.style.background = "rgba(5,10,7,0.92)"; }}
+              onMouseDown={(e) => { if (!donateLoading) e.currentTarget.style.transform = "scale(0.987)"; }}
               onMouseUp={(e) => { e.currentTarget.style.transform = "scale(1)"; }}
             >
-              DONATE →
+              {donateLoading ? "CONNECTING…" : "DONATE →"}
             </button>
           </div>
         </div>
@@ -737,7 +746,6 @@ export default function LandingPage() {
       </footer>
 
       <SignupModal open={modalOpen} onClose={() => setModalOpen(false)} plan={selectedPlan} />
-      <DonateModal open={donateModalOpen} onClose={() => setDonateModalOpen(false)} amount={effectiveAmount} />
     </div>
   );
 }
