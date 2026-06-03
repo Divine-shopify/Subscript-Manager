@@ -60,7 +60,18 @@ const GLOBAL_CSS = `
 }
 .mag-btn-pulse { animation: mag-pulse 2s ease-in-out infinite; }
 
-/* ── Feature card hover ── */
+/* ── SUBSCRIPTIONS load color sweep (fires once on mount) ── */
+@keyframes subs-load-color {
+  0%   { color: #b14bff; text-shadow: 0 0 10px #b14bff, 0 0 30px rgba(177,75,255,0.55), 0 0 60px rgba(177,75,255,0.2); }
+  30%  { color: #f0227a; text-shadow: 0 0 10px #f0227a, 0 0 30px rgba(240,34,122,0.55), 0 0 60px rgba(240,34,122,0.2); }
+  65%  { color: #22ff66; text-shadow: 0 0 10px #22ff66, 0 0 30px rgba(34,255,102,0.55), 0 0 60px rgba(34,255,102,0.2); }
+  100% { color: #22f0db; text-shadow: 0 0 10px #22f0db, 0 0 30px rgba(34,240,219,0.5),  0 0 60px rgba(34,240,219,0.2); }
+}
+.subscriptions-text {
+  animation: subs-load-color 1.8s ease-out forwards;
+}
+
+/* ── Feature card hover — reduced glow ── */
 .feature-card {
   position: relative;
   will-change: transform;
@@ -69,10 +80,10 @@ const GLOBAL_CSS = `
 .feature-card::before {
   content: '';
   position: absolute;
-  inset: -12px;
-  border-radius: 20px;
-  filter: blur(28px);
-  opacity: 0.22;
+  inset: -10px;
+  border-radius: 18px;
+  filter: blur(22px);
+  opacity: 0.12;
   transition: opacity 0.28s ease, transform 0.28s ease;
   pointer-events: none;
   z-index: -1;
@@ -81,16 +92,14 @@ const GLOBAL_CSS = `
 .feature-card[data-accent="purple"]::before { background: #b14bff; }
 .feature-card[data-accent="green"]::before  { background: #22ff66; }
 .feature-card[data-accent="pink"]::before   { background: #f0227a; }
-.feature-card:hover {
-  transform: translateY(-10px);
-}
-.feature-card[data-accent="cyan"]:hover  { border-color: rgba(34,240,219,0.55) !important; box-shadow: 0 0 20px rgba(34,240,219,0.22), 0 8px 32px rgba(0,0,0,0.4) !important; }
-.feature-card[data-accent="purple"]:hover { border-color: rgba(177,75,255,0.55) !important; box-shadow: 0 0 20px rgba(177,75,255,0.22), 0 8px 32px rgba(0,0,0,0.4) !important; }
-.feature-card[data-accent="green"]:hover  { border-color: rgba(34,255,102,0.55) !important; box-shadow: 0 0 20px rgba(34,255,102,0.22), 0 8px 32px rgba(0,0,0,0.4) !important; }
-.feature-card[data-accent="pink"]:hover   { border-color: rgba(240,34,122,0.55) !important; box-shadow: 0 0 20px rgba(240,34,122,0.22), 0 8px 32px rgba(0,0,0,0.4) !important; }
-.feature-card:hover::before { opacity: 0.72; transform: scale(1.08); }
+.feature-card:hover { transform: translateY(-8px); }
+.feature-card[data-accent="cyan"]:hover   { border-color: rgba(34,240,219,0.4) !important;  box-shadow: 0 0 12px rgba(34,240,219,0.12), 0 6px 24px rgba(0,0,0,0.35) !important; }
+.feature-card[data-accent="purple"]:hover { border-color: rgba(177,75,255,0.4) !important;  box-shadow: 0 0 12px rgba(177,75,255,0.12), 0 6px 24px rgba(0,0,0,0.35) !important; }
+.feature-card[data-accent="green"]:hover  { border-color: rgba(34,255,102,0.4) !important;  box-shadow: 0 0 12px rgba(34,255,102,0.12), 0 6px 24px rgba(0,0,0,0.35) !important; }
+.feature-card[data-accent="pink"]:hover   { border-color: rgba(240,34,122,0.4) !important;  box-shadow: 0 0 12px rgba(240,34,122,0.12), 0 6px 24px rgba(0,0,0,0.35) !important; }
+.feature-card:hover::before { opacity: 0.32; transform: scale(1.05); }
 
-/* ── Pricing card hover ── */
+/* ── Pricing card hover — lift only, minimal glow ── */
 .pricing-card {
   position: relative;
   will-change: transform;
@@ -99,20 +108,41 @@ const GLOBAL_CSS = `
 .pricing-card::before {
   content: '';
   position: absolute;
-  inset: -16px;
-  border-radius: 24px;
-  filter: blur(36px);
-  opacity: 0.2;
-  transition: opacity 0.28s ease, transform 0.28s ease;
+  inset: -14px;
+  border-radius: 22px;
+  filter: blur(30px);
+  opacity: 0;
+  transition: opacity 0.28s ease;
   pointer-events: none;
   z-index: -1;
 }
-.pricing-card[data-accent="cyan"]::before  { background: #22f0db; }
-.pricing-card[data-accent="mag"]::before   { background: #b14bff; }
-.pricing-card:hover { transform: translateY(-10px); }
-.pricing-card[data-accent="cyan"]:hover  { border-color: rgba(34,240,219,0.55) !important; box-shadow: 0 0 24px rgba(34,240,219,0.18), 0 8px 36px rgba(0,0,0,0.45) !important; }
-.pricing-card[data-accent="mag"]:hover   { border-color: rgba(177,75,255,0.6) !important;  box-shadow: 0 0 60px rgba(177,75,255,0.5), 0 0 120px rgba(177,75,255,0.25), 0 8px 36px rgba(0,0,0,0.45) !important; }
-.pricing-card:hover::before { opacity: 0.75; transform: scale(1.1); }
+.pricing-card[data-accent="cyan"]::before { background: #22f0db; }
+.pricing-card[data-accent="mag"]::before  { background: #b14bff; }
+.pricing-card:hover { transform: translateY(-8px); }
+.pricing-card[data-accent="cyan"]:hover { border-color: rgba(34,240,219,0.45) !important; box-shadow: 0 6px 28px rgba(0,0,0,0.4) !important; }
+.pricing-card[data-accent="mag"]:hover  { border-color: rgba(177,75,255,0.5) !important;  box-shadow: 0 0 40px rgba(177,75,255,0.35), 0 6px 28px rgba(0,0,0,0.4) !important; }
+.pricing-card:hover::before { opacity: 0.18; }
+
+/* ── Donate card hover ── */
+.donate-card {
+  position: relative;
+  will-change: transform;
+  transition: transform 0.28s ease, box-shadow 0.28s ease;
+}
+.donate-card::before {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  border-radius: 22px;
+  filter: blur(32px);
+  background: #22ff66;
+  opacity: 0.08;
+  transition: opacity 0.28s ease;
+  pointer-events: none;
+  z-index: -1;
+}
+.donate-card:hover { transform: translateY(-8px); box-shadow: 0 0 32px rgba(34,255,102,0.35), 0 0 80px rgba(34,255,102,0.12), inset 0 0 40px rgba(34,255,102,0.03) !important; }
+.donate-card:hover::before { opacity: 0.3; }
 `;
 
 function StarField() {
@@ -174,7 +204,7 @@ function CornerBracket({ color = C.cyan }: { color?: string }) {
 }
 
 function SectionLabel({ children, color = C.cyan }: { children: string; color?: string }) {
-  return <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, letterSpacing: "0.18em", color, textShadow: `0 0 6px ${color}`, marginBottom: 16, textTransform: "uppercase" }}>{children}</div>;
+  return <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, fontWeight: 800, letterSpacing: "0.2em", color, textShadow: `0 0 8px ${color}, 0 0 16px ${color}60`, marginBottom: 16, textTransform: "uppercase" }}>{children}</div>;
 }
 
 function styledInput(accentColor: string): React.CSSProperties {
@@ -419,13 +449,13 @@ export default function LandingPage() {
       {/* ═══ HERO ═══ */}
       <section style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "120px 24px 80px", position: "relative", zIndex: 1 }}>
         <PerspectiveGrid />
-        <div style={{ display: "inline-flex", alignItems: "center", gap: 8, border: `1px solid ${C.cyan}`, borderRadius: 100, padding: "6px 18px", background: "rgba(34,240,219,0.04)", boxShadow: "0 0 12px rgba(34,240,219,0.15)", marginBottom: 40, position: "relative", zIndex: 1 }}>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 8, border: `1px solid ${C.cyan}`, borderRadius: 100, padding: "6px 18px", background: "rgba(34,240,219,0.04)", boxShadow: "0 0 12px rgba(34,240,219,0.15), 0 8px 28px rgba(34,240,219,0.18)", marginBottom: 40, position: "relative", zIndex: 1 }}>
           <span style={{ fontSize: 14 }}>⚡</span>
           <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: "0.22em", color: C.cyan, textShadow: C.cyanGlowSm }}>NEXT-GEN SUBSCRIPTION MANAGEMENT</span>
         </div>
-        {/* Headline — SUBSCRIPTIONS full size cyan, SUPERCHARGED ~62% silver-gray */}
+        {/* Headline — SUBSCRIPTIONS full size cyan (color-sweeps on load), SUPERCHARGED ~62% silver-gray */}
         <h1 style={{ fontFamily: "'Orbitron', sans-serif", lineHeight: 1.0, marginBottom: 10, position: "relative", zIndex: 1 }}>
-          <span style={{ display: "block", fontSize: "clamp(40px, 8vw, 88px)", fontWeight: 900, color: C.cyan, textShadow: `0 0 10px ${C.cyan}, 0 0 30px rgba(34,240,219,0.5), 0 0 60px rgba(34,240,219,0.2)`, letterSpacing: "0.05em" }}>SUBSCRIPTIONS.</span>
+          <span className="subscriptions-text" style={{ display: "block", fontSize: "clamp(40px, 8vw, 88px)", fontWeight: 900, letterSpacing: "0.05em" }}>SUBSCRIPTIONS.</span>
           <span style={{ display: "block", fontSize: "clamp(25px, 5vw, 57px)", fontWeight: 900, color: "#a0aab8", textShadow: "0 0 8px rgba(160,170,184,0.25)", letterSpacing: "0.05em", marginTop: 6 }}>SUPERCHARGED.</span>
         </h1>
         <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: "clamp(14px, 2vw, 18px)", color: C.gray, maxWidth: 600, lineHeight: 1.7, marginTop: 24, marginBottom: 44, position: "relative", zIndex: 1 }}>
@@ -461,9 +491,9 @@ export default function LandingPage() {
         <div style={{ maxWidth: 1100, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 64 }}>
             <SectionLabel>// SYSTEM CAPABILITIES</SectionLabel>
-            {/* Entire heading is white — no cyan highlight */}
-            <h2 style={{ fontFamily: "'Chakra Petch', sans-serif", fontSize: "clamp(28px, 4vw, 44px)", fontWeight: 700, color: "#ffffff", marginBottom: 14, letterSpacing: "0.02em" }}>
-              Built for resellers who mean business
+            {/* Entire heading is white, split across two lines */}
+            <h2 style={{ fontFamily: "'Chakra Petch', sans-serif", fontSize: "clamp(28px, 4vw, 44px)", fontWeight: 700, color: "#ffffff", marginBottom: 14, letterSpacing: "0.02em", lineHeight: 1.2 }}>
+              Built for resellers who<br />mean business
             </h2>
             <p style={{ color: C.gray, fontSize: 16, fontFamily: "'Space Grotesk', sans-serif" }}>Everything you need to run a subscription empire, in one place.</p>
           </div>
@@ -554,35 +584,41 @@ export default function LandingPage() {
       {/* ═══ DONATIONS ═══ */}
       <section style={{ padding: "100px 24px", borderTop: "1px solid rgba(34,255,102,0.08)", position: "relative", zIndex: 1 }}>
         <div style={{ maxWidth: 580, margin: "0 auto" }}>
-          <div style={{ background: "rgba(4,18,8,0.9)", border: `1px solid ${C.green}`, borderRadius: 12, boxShadow: `0 0 30px rgba(34,255,102,0.2), 0 0 60px rgba(34,255,102,0.08), inset 0 0 40px rgba(34,255,102,0.02)`, padding: "40px 36px", textAlign: "center" }}>
+          <div
+            className="donate-card"
+            style={{ background: "rgba(3,12,6,0.96)", border: `2px solid ${C.green}`, borderRadius: 12, boxShadow: `0 0 20px rgba(34,255,102,0.38), 0 0 60px rgba(34,255,102,0.12), inset 0 0 30px rgba(34,255,102,0.02)`, padding: "40px 36px", textAlign: "center" }}
+          >
             <SectionLabel color={C.green}>// SUPPORT THE PROJECT</SectionLabel>
             <h2 style={{ fontFamily: "'Chakra Petch', sans-serif", fontSize: 32, fontWeight: 700, color: "#fff", marginBottom: 14, letterSpacing: "0.01em" }}>Buy us a coffee</h2>
-            <p style={{ color: C.gray, fontSize: 14, lineHeight: 1.7, fontFamily: "'Space Grotesk', sans-serif", marginBottom: 32, maxWidth: 420, margin: "0 auto 32px" }}>
+            <p style={{ color: C.gray, fontSize: 14, lineHeight: 1.7, fontFamily: "'Space Grotesk', sans-serif", maxWidth: 420, margin: "0 auto 32px" }}>
               Like what we're building? Chip in any amount — no account, no sign-up. Straight to secure checkout.
             </p>
-            <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap", marginBottom: 14 }}>
+            <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap", marginBottom: 16 }}>
               {["5", "15", "25", "50"].map((a) => {
                 const active = presetAmount === a && !customAmount;
                 return (
                   <button key={a} type="button" onClick={() => { setPresetAmount(a); setCustomAmount(""); }}
-                    style={{ padding: "10px 24px", background: active ? "rgba(34,255,102,0.1)" : "transparent", border: `1px solid ${active ? C.green : "rgba(34,255,102,0.4)"}`, borderRadius: 6, color: active ? C.green : "rgba(34,255,102,0.7)", fontFamily: "'Orbitron', sans-serif", fontSize: 13, fontWeight: 600, cursor: "pointer", boxShadow: active ? C.greenGlowSm : "none", textShadow: active ? C.greenGlowSm : "none", transition: "all 0.15s", minWidth: 72 }}>
+                    style={{ padding: "10px 24px", background: active ? "rgba(34,255,102,0.1)" : "transparent", border: `1px solid ${active ? C.green : "rgba(34,255,102,0.45)"}`, borderRadius: 6, color: active ? C.green : "rgba(34,255,102,0.75)", fontFamily: "'Orbitron', sans-serif", fontSize: 13, fontWeight: 600, cursor: "pointer", boxShadow: active ? C.greenGlowSm : "none", textShadow: active ? C.greenGlowSm : "none", transition: "all 0.15s", minWidth: 72 }}>
                     ${a}
                   </button>
                 );
               })}
             </div>
-            <div style={{ position: "relative", marginBottom: 16 }}>
-              <span style={{ position: "absolute", left: 16, top: "50%", transform: "translateY(-50%)", fontFamily: "'Orbitron', sans-serif", fontSize: 16, fontWeight: 700, color: customAmount ? C.green : "rgba(34,255,102,0.4)", textShadow: customAmount ? C.greenGlowSm : "none", pointerEvents: "none" }}>$</span>
+            {/* $ prefix-box + input — matches reference design */}
+            <div style={{ display: "flex", marginBottom: 16, border: `1px solid rgba(34,255,102,0.45)`, borderRadius: 6, overflow: "hidden" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "0 18px", background: "rgba(34,255,102,0.07)", borderRight: `1px solid rgba(34,255,102,0.3)`, flexShrink: 0 }}>
+                <span style={{ fontFamily: "'Orbitron', sans-serif", fontSize: 18, fontWeight: 700, color: customAmount ? C.green : "rgba(34,255,102,0.5)", textShadow: customAmount ? C.greenGlowSm : "none" }}>$</span>
+              </div>
               <input type="number" min="1" step="0.01" placeholder="0.00" value={customAmount}
                 onChange={(e) => { setCustomAmount(e.target.value); setPresetAmount(""); }}
-                style={{ width: "100%", boxSizing: "border-box", padding: "14px 16px 14px 38px", background: "rgba(34,255,102,0.04)", border: `1px solid ${customAmount ? C.green : "rgba(34,255,102,0.3)"}`, borderRadius: 6, color: C.green, fontFamily: "'Orbitron', sans-serif", fontSize: 18, fontWeight: 600, outline: "none", textAlign: "left", boxShadow: customAmount ? `0 0 10px rgba(34,255,102,0.15)` : "none", letterSpacing: "0.04em" }}
-                onFocus={(e) => { e.target.style.borderColor = C.green; e.target.style.boxShadow = `0 0 12px rgba(34,255,102,0.2)`; }}
-                onBlur={(e) => { if (!customAmount) { e.target.style.borderColor = "rgba(34,255,102,0.3)"; e.target.style.boxShadow = "none"; } }}
+                style={{ flex: 1, padding: "14px 16px", background: "transparent", border: "none", color: customAmount ? C.green : "rgba(34,255,102,0.45)", fontFamily: "'Orbitron', sans-serif", fontSize: 18, fontWeight: 600, outline: "none", letterSpacing: "0.04em", minWidth: 0 }}
+                onFocus={(e) => { const p = e.target.parentElement as HTMLElement; p.style.borderColor = C.green; p.style.boxShadow = `0 0 10px rgba(34,255,102,0.2)`; }}
+                onBlur={(e) => { const p = e.target.parentElement as HTMLElement; p.style.borderColor = "rgba(34,255,102,0.45)"; p.style.boxShadow = "none"; }}
               />
             </div>
             <button onClick={() => { if (!effectiveAmount || parseFloat(effectiveAmount) <= 0) return; setDonateModalOpen(true); }}
               style={{ width: "100%", padding: "15px 0", background: "transparent", border: `1px solid ${C.green}`, borderRadius: 6, color: C.green, fontFamily: "'Orbitron', sans-serif", fontSize: 13, fontWeight: 700, letterSpacing: "0.2em", cursor: "pointer", boxShadow: C.greenGlow, textShadow: C.greenGlowSm, transition: "all 0.2s" }}
-              onMouseOver={(e) => { e.currentTarget.style.background = "rgba(34,255,102,0.07)"; }}
+              onMouseOver={(e) => { e.currentTarget.style.background = "rgba(34,255,102,0.08)"; }}
               onMouseOut={(e) => { e.currentTarget.style.background = "transparent"; }}>
               DONATE →
             </button>
