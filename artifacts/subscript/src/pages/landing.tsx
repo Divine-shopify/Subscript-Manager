@@ -70,6 +70,19 @@ const GLOBAL_CSS = `
 .subscriptions-text {
   animation: subs-load-color 1.8s ease-out forwards;
 }
+/* ── SUBSCRIPTIONS scroll-blink (fires on re-entry into viewport) ── */
+@keyframes subs-scroll-blink {
+  0%   { color: #22f0db; text-shadow: 0 0 10px #22f0db, 0 0 30px rgba(34,240,219,0.5); }
+  16%  { color: #ff5555; text-shadow: 0 0 14px #ff5555, 0 0 32px rgba(255,85,85,0.65), 0 0 56px rgba(255,85,85,0.3); }
+  30%  { color: rgba(255,75,75,0.08); text-shadow: none; }
+  46%  { color: #ff5555; text-shadow: 0 0 14px #ff5555, 0 0 32px rgba(255,85,85,0.65); }
+  60%  { color: rgba(255,75,75,0.08); text-shadow: none; }
+  76%  { color: #ff8888; text-shadow: 0 0 10px #ff8888, 0 0 22px rgba(255,85,85,0.45); }
+  100% { color: #22f0db; text-shadow: 0 0 10px #22f0db, 0 0 30px rgba(34,240,219,0.5), 0 0 60px rgba(34,240,219,0.2); }
+}
+.subscriptions-blink {
+  animation: subs-scroll-blink 0.82s ease-out forwards !important;
+}
 
 /* ── Feature card hover — reduced glow ── */
 .feature-card {
@@ -400,6 +413,26 @@ export default function LandingPage() {
   const [customAmount, setCustomAmount] = useState("");
   const effectiveAmount = customAmount || presetAmount;
 
+  // ── Scroll-blink on SUBSCRIPTIONS text ──
+  const subsRef = useRef<HTMLSpanElement>(null);
+  const [blinkKey, setBlinkKey] = useState(0);
+  const loadedRef = useRef(false);
+  useEffect(() => {
+    const el = subsRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          if (!loadedRef.current) { loadedRef.current = true; return; }
+          setBlinkKey((k) => k + 1);
+        }
+      },
+      { threshold: 0.5 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   function openSignupModal(plan: "monthly" | "annual") { setSelectedPlan(plan); setModalOpen(true); }
 
   const navLink: React.CSSProperties = { fontFamily: "'Space Grotesk', sans-serif", fontSize: 14, color: C.gray, textDecoration: "none", cursor: "pointer" };
@@ -455,7 +488,12 @@ export default function LandingPage() {
         </div>
         {/* Headline — SUBSCRIPTIONS full size cyan (color-sweeps on load), SUPERCHARGED ~62% silver-gray */}
         <h1 style={{ fontFamily: "'Orbitron', sans-serif", lineHeight: 1.0, marginBottom: 10, position: "relative", zIndex: 1 }}>
-          <span className="subscriptions-text" style={{ display: "block", fontSize: "clamp(40px, 8vw, 88px)", fontWeight: 900, letterSpacing: "0.05em" }}>SUBSCRIPTIONS.</span>
+          <span
+            ref={subsRef}
+            key={blinkKey}
+            className={blinkKey > 0 ? "subscriptions-blink" : "subscriptions-text"}
+            style={{ display: "block", fontSize: "clamp(40px, 8vw, 88px)", fontWeight: 900, letterSpacing: "0.05em" }}
+          >SUBSCRIPTIONS.</span>
           <span style={{ display: "block", fontSize: "clamp(25px, 5vw, 57px)", fontWeight: 900, color: "#a0aab8", textShadow: "0 0 8px rgba(160,170,184,0.25)", letterSpacing: "0.05em", marginTop: 6 }}>SUPERCHARGED.</span>
         </h1>
         <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: "clamp(14px, 2vw, 18px)", color: C.gray, maxWidth: 600, lineHeight: 1.7, marginTop: 24, marginBottom: 44, position: "relative", zIndex: 1 }}>
@@ -583,43 +621,83 @@ export default function LandingPage() {
 
       {/* ═══ DONATIONS ═══ */}
       <section style={{ padding: "100px 24px", borderTop: "1px solid rgba(34,255,102,0.08)", position: "relative", zIndex: 1 }}>
-        <div style={{ maxWidth: 580, margin: "0 auto" }}>
+        <div style={{ maxWidth: 520, margin: "0 auto" }}>
           <div
             className="donate-card"
-            style={{ background: "rgba(3,12,6,0.96)", border: `2px solid ${C.green}`, borderRadius: 12, boxShadow: `0 0 20px rgba(34,255,102,0.38), 0 0 60px rgba(34,255,102,0.12), inset 0 0 30px rgba(34,255,102,0.02)`, padding: "40px 36px", textAlign: "center" }}
+            style={{
+              background: "rgba(3,13,7,0.97)",
+              border: `1.5px solid rgba(34,255,102,0.75)`,
+              borderRadius: 14,
+              boxShadow: `0 0 18px rgba(34,255,102,0.28), 0 0 48px rgba(34,255,102,0.08), inset 0 1px 0 rgba(34,255,102,0.08)`,
+              padding: "44px 40px 40px",
+              textAlign: "center",
+            }}
           >
+            {/* Label */}
             <SectionLabel color={C.green}>// SUPPORT THE PROJECT</SectionLabel>
-            <h2 style={{ fontFamily: "'Chakra Petch', sans-serif", fontSize: 32, fontWeight: 700, color: "#fff", marginBottom: 14, letterSpacing: "0.01em" }}>Buy us a coffee</h2>
-            <p style={{ color: C.gray, fontSize: 14, lineHeight: 1.7, fontFamily: "'Space Grotesk', sans-serif", maxWidth: 420, margin: "0 auto 32px" }}>
+
+            {/* Heading */}
+            <h2 style={{ fontFamily: "'Chakra Petch', sans-serif", fontSize: 30, fontWeight: 700, color: "#ffffff", marginBottom: 10, letterSpacing: "0.01em", lineHeight: 1.2 }}>
+              Buy us a coffee
+            </h2>
+
+            {/* Description */}
+            <p style={{ color: "rgba(180,192,200,0.85)", fontSize: 14, lineHeight: 1.75, fontFamily: "'Space Grotesk', sans-serif", maxWidth: 380, marginLeft: "auto", marginRight: "auto", marginBottom: 28 }}>
               Like what we're building? Chip in any amount — no account, no sign-up. Straight to secure checkout.
             </p>
-            <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap", marginBottom: 16 }}>
+
+            {/* Preset amount buttons — uniform width */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginBottom: 14 }}>
               {["5", "15", "25", "50"].map((a) => {
                 const active = presetAmount === a && !customAmount;
                 return (
                   <button key={a} type="button" onClick={() => { setPresetAmount(a); setCustomAmount(""); }}
-                    style={{ padding: "10px 24px", background: active ? "rgba(34,255,102,0.1)" : "transparent", border: `1px solid ${active ? C.green : "rgba(34,255,102,0.45)"}`, borderRadius: 6, color: active ? C.green : "rgba(34,255,102,0.75)", fontFamily: "'Orbitron', sans-serif", fontSize: 13, fontWeight: 600, cursor: "pointer", boxShadow: active ? C.greenGlowSm : "none", textShadow: active ? C.greenGlowSm : "none", transition: "all 0.15s", minWidth: 72 }}>
+                    style={{
+                      padding: "11px 0",
+                      background: active ? "rgba(34,255,102,0.1)" : "rgba(34,255,102,0.03)",
+                      border: `1px solid ${active ? C.green : "rgba(34,255,102,0.35)"}`,
+                      borderRadius: 7,
+                      color: active ? C.green : "rgba(34,255,102,0.7)",
+                      fontFamily: "'Orbitron', sans-serif",
+                      fontSize: 13, fontWeight: 700,
+                      cursor: "pointer",
+                      boxShadow: active ? `0 0 8px rgba(34,255,102,0.3)` : "none",
+                      textShadow: active ? `0 0 6px rgba(34,255,102,0.5)` : "none",
+                      transition: "all 0.15s ease",
+                      letterSpacing: "0.04em",
+                    }}
+                    onMouseOver={(e) => { if (!active) { e.currentTarget.style.borderColor = "rgba(34,255,102,0.55)"; e.currentTarget.style.color = "rgba(34,255,102,0.9)"; } }}
+                    onMouseOut={(e) => { if (!active) { e.currentTarget.style.borderColor = "rgba(34,255,102,0.35)"; e.currentTarget.style.color = "rgba(34,255,102,0.7)"; } }}
+                  >
                     ${a}
                   </button>
                 );
               })}
             </div>
-            {/* $ prefix-box + input — matches reference design */}
-            <div style={{ display: "flex", marginBottom: 16, border: `1px solid rgba(34,255,102,0.45)`, borderRadius: 6, overflow: "hidden" }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "0 18px", background: "rgba(34,255,102,0.07)", borderRight: `1px solid rgba(34,255,102,0.3)`, flexShrink: 0 }}>
-                <span style={{ fontFamily: "'Orbitron', sans-serif", fontSize: 18, fontWeight: 700, color: customAmount ? C.green : "rgba(34,255,102,0.5)", textShadow: customAmount ? C.greenGlowSm : "none" }}>$</span>
+
+            {/* Custom amount — $ prefix box + number input */}
+            <div style={{ display: "flex", marginBottom: 18, border: `1px solid rgba(34,255,102,0.38)`, borderRadius: 8, overflow: "hidden", background: "rgba(0,0,0,0.25)" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 52, background: "rgba(34,255,102,0.06)", borderRight: `1px solid rgba(34,255,102,0.25)`, flexShrink: 0 }}>
+                <span style={{ fontFamily: "'Orbitron', sans-serif", fontSize: 17, fontWeight: 700, color: customAmount ? C.green : "rgba(34,255,102,0.4)", transition: "color 0.15s", textShadow: customAmount ? `0 0 8px rgba(34,255,102,0.4)` : "none" }}>$</span>
               </div>
-              <input type="number" min="1" step="0.01" placeholder="0.00" value={customAmount}
+              <input
+                type="number" min="1" step="0.01" placeholder="0.00" value={customAmount}
                 onChange={(e) => { setCustomAmount(e.target.value); setPresetAmount(""); }}
-                style={{ flex: 1, padding: "14px 16px", background: "transparent", border: "none", color: customAmount ? C.green : "rgba(34,255,102,0.45)", fontFamily: "'Orbitron', sans-serif", fontSize: 18, fontWeight: 600, outline: "none", letterSpacing: "0.04em", minWidth: 0 }}
-                onFocus={(e) => { const p = e.target.parentElement as HTMLElement; p.style.borderColor = C.green; p.style.boxShadow = `0 0 10px rgba(34,255,102,0.2)`; }}
-                onBlur={(e) => { const p = e.target.parentElement as HTMLElement; p.style.borderColor = "rgba(34,255,102,0.45)"; p.style.boxShadow = "none"; }}
+                style={{ flex: 1, padding: "14px 16px", background: "transparent", border: "none", color: customAmount ? C.green : "rgba(34,255,102,0.38)", fontFamily: "'Orbitron', sans-serif", fontSize: 20, fontWeight: 700, outline: "none", letterSpacing: "0.06em", minWidth: 0, caretColor: C.green }}
+                onFocus={(e) => { const p = e.target.parentElement as HTMLElement; p.style.borderColor = `rgba(34,255,102,0.75)`; p.style.boxShadow = `0 0 12px rgba(34,255,102,0.16)`; }}
+                onBlur={(e) => { const p = e.target.parentElement as HTMLElement; p.style.borderColor = "rgba(34,255,102,0.38)"; p.style.boxShadow = "none"; }}
               />
             </div>
-            <button onClick={() => { if (!effectiveAmount || parseFloat(effectiveAmount) <= 0) return; setDonateModalOpen(true); }}
-              style={{ width: "100%", padding: "15px 0", background: "transparent", border: `1px solid ${C.green}`, borderRadius: 6, color: C.green, fontFamily: "'Orbitron', sans-serif", fontSize: 13, fontWeight: 700, letterSpacing: "0.2em", cursor: "pointer", boxShadow: C.greenGlow, textShadow: C.greenGlowSm, transition: "all 0.2s" }}
-              onMouseOver={(e) => { e.currentTarget.style.background = "rgba(34,255,102,0.08)"; }}
-              onMouseOut={(e) => { e.currentTarget.style.background = "transparent"; }}>
+
+            {/* Donate button */}
+            <button
+              onClick={() => { if (!effectiveAmount || parseFloat(effectiveAmount) <= 0) return; setDonateModalOpen(true); }}
+              style={{ width: "100%", padding: "15px 0", background: "rgba(34,255,102,0.04)", border: `1.5px solid ${C.green}`, borderRadius: 8, color: C.green, fontFamily: "'Orbitron', sans-serif", fontSize: 12, fontWeight: 800, letterSpacing: "0.24em", cursor: "pointer", boxShadow: `0 0 14px rgba(34,255,102,0.28), inset 0 1px 0 rgba(34,255,102,0.1)`, textShadow: `0 0 8px rgba(34,255,102,0.5)`, transition: "all 0.18s ease" }}
+              onMouseOver={(e) => { e.currentTarget.style.background = "rgba(34,255,102,0.1)"; e.currentTarget.style.boxShadow = `0 0 22px rgba(34,255,102,0.4), inset 0 1px 0 rgba(34,255,102,0.15)`; }}
+              onMouseOut={(e) => { e.currentTarget.style.background = "rgba(34,255,102,0.04)"; e.currentTarget.style.boxShadow = `0 0 14px rgba(34,255,102,0.28), inset 0 1px 0 rgba(34,255,102,0.1)`; }}
+              onMouseDown={(e) => { e.currentTarget.style.transform = "scale(0.985)"; }}
+              onMouseUp={(e) => { e.currentTarget.style.transform = "scale(1)"; }}
+            >
               DONATE →
             </button>
           </div>
