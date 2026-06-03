@@ -364,7 +364,7 @@ function SignupModal({ open, onClose, plan }: { open: boolean; onClose: () => vo
           </button>
         </form>
         <p style={{ marginTop: 14, fontSize: 11, color: "rgba(154,163,178,0.5)", fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.08em" }}>
-          {plan === "annual" ? "Annual plan — $249 / year" : "Monthly plan — $29 / month"}
+          {plan === "annual" ? "Annual plan — $399.99 / year" : "Monthly plan — $40 / month"}
         </p>
       </div>
     </>
@@ -493,7 +493,7 @@ export default function LandingPage() {
             </defs>
           </svg>
           <div>
-            <div className="brand-wordmark" style={{ fontFamily: "'Orbitron', sans-serif", fontSize: 15, fontWeight: 800, letterSpacing: "0.2em", lineHeight: 1 }}>SUBSCRIPT</div>
+            <div className="brand-wordmark" style={{ fontFamily: "'Orbitron', sans-serif", fontSize: 15, fontWeight: 800, letterSpacing: "0.2em", lineHeight: 1 }}>SUBHUB</div>
             <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 8, color: "rgba(154,180,200,0.5)", letterSpacing: "0.13em", marginTop: 4, textTransform: "uppercase" }}>SMART SUBSCRIPTION SOLUTIONS</div>
           </div>
         </div>
@@ -599,7 +599,7 @@ export default function LandingPage() {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 24 }}>
             {([
               {
-                name: "Monthly", badge: null, price: "$29", period: "/ per month",
+                name: "Monthly", badge: null, price: "$40", period: "/ per month",
                 sub: "Billed monthly. Cancel anytime.",
                 features: ["Unlimited subscribers", "Customer signup link", "Push notifications", "CSV export", "New signup inbox"],
                 plan: "monthly" as const, accent: C.cyan, accentGlow: C.cyanGlowSm, accentKey: "cyan",
@@ -607,7 +607,7 @@ export default function LandingPage() {
                 boxShadow: "none",
               },
               {
-                name: "Annual", badge: "BEST VALUE", price: "$249", period: "/ per year · save $99",
+                name: "Annual", badge: "BEST VALUE", price: "$399.99", period: "/ per year · save $80",
                 sub: "Billed once yearly. Best value.",
                 features: ["Everything in Monthly", "Priority support", "Early access to features", "Save $99 per year"],
                 plan: "annual" as const, accent: C.mag, accentGlow: C.magGlowSm, accentKey: "mag",
@@ -766,7 +766,7 @@ export default function LandingPage() {
       {/* ═══ FOOTER ═══ */}
       <footer style={{ borderTop: "1px solid rgba(34,240,219,0.1)", padding: "28px 32px", display: "flex", alignItems: "center", justifyContent: "center", position: "relative", zIndex: 1 }}>
         <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, letterSpacing: "0.16em", color: "rgba(154,163,178,0.4)", textAlign: "center" }}>
-          SUBSCRIPT — Built for subscription businesses everywhere.
+          SUBHUB — Built for subscription businesses everywhere.
         </p>
       </footer>
 
