@@ -80,6 +80,31 @@ const GLOBAL_CSS = `
   animation: subs-scroll-blink 2s ease-in-out forwards !important;
 }
 
+/* ── Header wordmark sweep ── */
+@keyframes wordmarkSweep {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 250% 50%; }
+}
+.brand-wordmark {
+  background: linear-gradient(90deg, #5b7a9c, #22f0db, #4f8cff, #7b5cff, #5b7a9c);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 0 8px rgba(34,240,219,0.5));
+  animation: wordmarkSweep 3.5s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-wordmark {
+    animation: none;
+    background: #22f0db;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    -webkit-background-clip: text;
+  }
+}
+
 /* ── Feature card hover — reduced glow ── */
 .feature-card {
   position: relative;
@@ -468,7 +493,7 @@ export default function LandingPage() {
             </defs>
           </svg>
           <div>
-            <div style={{ fontFamily: "'Orbitron', sans-serif", fontSize: 15, fontWeight: 800, color: "#b0dff0", letterSpacing: "0.2em", lineHeight: 1, textShadow: "0 0 10px rgba(34,200,240,0.6)" }}>SUBSCRIPT</div>
+            <div className="brand-wordmark" style={{ fontFamily: "'Orbitron', sans-serif", fontSize: 15, fontWeight: 800, letterSpacing: "0.2em", lineHeight: 1 }}>SUBSCRIPT</div>
             <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 8, color: "rgba(154,180,200,0.5)", letterSpacing: "0.13em", marginTop: 4, textTransform: "uppercase" }}>SMART SUBSCRIPTION SOLUTIONS</div>
           </div>
         </div>
